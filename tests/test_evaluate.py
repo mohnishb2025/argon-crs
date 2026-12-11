@@ -137,3 +137,16 @@ def test_budget_label_follows_budget():
     env = make_env()
     results = {"splits": {"heldout_repo": evaluate(env, "heldout_repo", seeds=1, alpha=1.0, budget=2)}}
     assert "Fixed within 2 runs" in render_evaluation_md(results)
+
+
+def test_evaluate_can_train_on_one_env_and_test_on_another():
+    train_env = make_env(30)
+    train_env.splits = {"train": [f"repo-{i:03d}" for i in range(30)], "heldout_repo": [], "heldout_package": []}
+    real = make_env(10)
+    real.splits = {"realworld": [f"repo-{i:03d}" for i in range(10)]}
+    for d in list(real.contexts.values()):
+        real.contexts[(d.repo, d.package)] = type(d)(d.repo, d.ctx, {"reachable": None})
+    res = evaluate(real, "realworld", seeds=2, alpha=0.3, train_env=train_env)
+    assert res["n_decisions"] == 10
+    assert res["policies"]["linucb"]["reward"]["mean"] >= res["policies"]["random"]["reward"]["mean"]
+    assert res["policies"]["oracle"]["suppressed"]["mean"] == 0.0

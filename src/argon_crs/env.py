@@ -30,12 +30,15 @@ class RewardConfig:
     remove: float = 1.0
     suppress_ok: float = 0.3
     suppress_bad: float = -1.0
+    suppress_unknown: float = 0.0  # real repositories: no ground truth for reachability
     not_removed: float = -0.5
 
 
 def reward(row: dict, truth: dict, cfg: RewardConfig) -> float:
     """Reward for one measured outcome. `truth["reachable"]` is corpus ground truth, used only for `suppress`."""
     if row["action"] == "suppress":
+        if truth.get("reachable") is None:
+            return cfg.suppress_unknown
         return cfg.suppress_bad if truth["reachable"] else cfg.suppress_ok
     if row["status"] != "ok":
         return cfg.fail
@@ -91,9 +94,11 @@ class RemediationEnv:
     @classmethod
     def from_corpus(cls, corpus_dir: Path, snapshot_dir: Path, symbols: dict, cfg: RewardConfig | None = None,
                     cache_dir: Path | None = None) -> "RemediationEnv":
+        """Build from a corpus folder. Without truth.jsonl (real repositories), reachability truth is unknown."""
         corpus_dir = Path(corpus_dir)
         truth = {}
-        for line in (corpus_dir / "truth.jsonl").read_text(encoding="utf-8").splitlines():
+        truth_path = corpus_dir / "truth.jsonl"
+        for line in (truth_path.read_text(encoding="utf-8").splitlines() if truth_path.exists() else []):
             row = json.loads(line)
             truth[(row["repo"], row["package"])] = row
         splits = json.loads((corpus_dir / "splits.json").read_text(encoding="utf-8"))
@@ -101,9 +106,10 @@ class RemediationEnv:
         excluded = {e["repo"] for e in json.loads((corpus_dir / "excluded.json").read_text(encoding="utf-8"))} \
             if (corpus_dir / "excluded.json").exists() else set()
         contexts = _cached_contexts(corpus_dir, Path(snapshot_dir), symbols, cache_dir, excluded)
-        decisions = {
-            key: Decision(key[0], ctx, truth[key]) for key, ctx in contexts.items() if key in truth
-        }
+        if truth_path.exists():
+            decisions = {key: Decision(key[0], ctx, truth[key]) for key, ctx in contexts.items() if key in truth}
+        else:
+            decisions = {key: Decision(key[0], ctx, {"reachable": None}) for key, ctx in contexts.items()}
         return cls(decisions, outcomes, splits, cfg or RewardConfig())
 
 
@@ -111,7 +117,9 @@ def _cached_contexts(corpus_dir: Path, snapshot_dir: Path, symbols: dict, cache_
                      excluded: set[str]) -> dict[tuple[str, str], DecisionContext]:
     h = hashlib.sha256()
     for path in (corpus_dir / "truth.jsonl", snapshot_dir / "osv.json", snapshot_dir / "npm.json"):
-        h.update(path.read_bytes())
+        if path.exists():
+            h.update(path.read_bytes())
+    h.update(str(corpus_dir.resolve()).encode())
     h.update(json.dumps(symbols, sort_keys=True).encode())
     h.update(",".join(sorted(excluded)).encode())
     cache = (cache_dir / f"contexts-{h.hexdigest()[:16]}.pkl") if cache_dir else None

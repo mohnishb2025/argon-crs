@@ -22,3 +22,7 @@ __pycache__/
 # argon-crs local caches and scratch output
 .argon-cache/
 results/tmp/
+
+# Real-world check: other people's code is cloned locally for testing and never committed
+realworld/repos/
+realworld/private/

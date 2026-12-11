@@ -86,3 +86,8 @@ def test_env_drops_decisions_without_outcomes(env):
     env.outcomes.pop(("repo-002", "p", "bump_latest"))
     assert env.decisions("heldout_repo") == []
     assert env.dropped["heldout_repo"] == 1
+
+
+def test_suppress_with_unknown_reachability_scores_zero():
+    s = row(action="suppress", status="not_run", vuln_removed=False, distance="none", lock_changed=0)
+    assert reward(s, {"reachable": None}, CFG) == 0.0

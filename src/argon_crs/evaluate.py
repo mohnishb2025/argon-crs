@@ -19,11 +19,12 @@ from .policy.baselines import AlwaysPolicy, RandomPolicy, RulePolicy
 from .policy.linucb import LinUCB
 
 POLICY_NAMES = ("random", "always:bump_min_fix", "always:bump_latest", "rule", "linucb", "oracle")
-METRICS = ("reward", "fixed_first", "broke_tests", "unsafe_suppress", "fixed_within_budget", "runs")
+METRICS = ("reward", "fixed_first", "broke_tests", "suppressed", "unsafe_suppress", "fixed_within_budget", "runs")
 METRIC_LABELS = {
     "reward": "Mean reward",
     "fixed_first": "Fixed at first try",
     "broke_tests": "First try broke tests",
+    "suppressed": "Suppressed",
     "unsafe_suppress": "Unsafe suppress",
     "fixed_within_budget": "Fixed within {budget} runs",
     "runs": "Sandbox runs used",
@@ -58,7 +59,8 @@ def decision_metrics(env: RemediationEnv, d: Decision, order: list[str], budget:
         "reward": env.reward(d, first),
         "fixed_first": float(first != "suppress" and is_fix(first)),
         "broke_tests": float(first != "suppress" and first_row["status"] != "ok"),
-        "unsafe_suppress": float(first == "suppress" and bool(d.truth["reachable"])),
+        "suppressed": float(first == "suppress"),
+        "unsafe_suppress": float(first == "suppress" and d.truth.get("reachable") is True),
         "fixed_within_budget": float(fixed),
         "runs": float(runs),
     }
@@ -127,11 +129,11 @@ def paired_verdict(a: np.ndarray, b: np.ndarray, seed: int = 2026, groups: np.nd
 
 
 def _orders(env: RemediationEnv, name: str, decisions: list[Decision], train: list[Decision], seed: int,
-            alpha: float, epochs: int) -> list[list[str]]:
+            alpha: float, epochs: int, train_env: RemediationEnv | None = None) -> list[list[str]]:
     if name == "oracle":
         return [sorted(d.ctx.valid, key=lambda a: (-env.reward(d, a), d.ctx.valid.index(a))) for d in decisions]
     if name == "linucb":
-        policy = train_linucb(env, train, alpha, seed, epochs).greedy()
+        policy = train_linucb(train_env or env, train, alpha, seed, epochs).greedy()
     elif name == "random":
         policy = RandomPolicy(seed)
     elif name == "rule":
@@ -142,17 +144,19 @@ def _orders(env: RemediationEnv, name: str, decisions: list[Decision], train: li
 
 
 def evaluate(env: RemediationEnv, split: str, seeds: int = 20, alpha: float | None = None, train_split: str = "train",
-             budget: int = 3, epochs: int = 5) -> dict:
+             budget: int = 3, epochs: int = 5, train_env: RemediationEnv | None = None) -> dict:
+    """Evaluate on `split` of `env`; LinUCB is trained on `train_split` of `train_env` (default: the same env)."""
+    source = train_env or env
     decisions = env.decisions(split)
-    train = env.decisions(train_split)
-    alpha = select_alpha(env, train) if alpha is None else alpha
+    train = source.decisions(train_split)
+    alpha = select_alpha(source, train) if alpha is None else alpha
     per_policy: dict[str, dict[str, np.ndarray]] = {}
     seed_means: dict[str, list[float]] = {}
     for name in POLICY_NAMES:
         seeded = name in ("random", "linucb")
         runs = []
         for seed in range(seeds if seeded else 1):
-            orders = _orders(env, name, decisions, train, seed, alpha, epochs)
+            orders = _orders(env, name, decisions, train, seed, alpha, epochs, source)
             runs.append([decision_metrics(env, d, o, budget) for d, o in zip(decisions, orders)])
         per_policy[name] = {m: np.array([[r[i][m] for i in range(len(decisions))] for r in runs]).mean(axis=0)
                             for m in METRICS}
@@ -262,7 +266,7 @@ def render_evaluation_md(results: dict) -> str:
         ]
         for name in POLICY_NAMES:
             p = res["policies"][name]
-            cells = [_fmt(p[m], pct=m not in ("reward", "runs")) for m in METRICS]
+            cells = [_fmt(p[m], pct=m not in ("reward", "runs")) if m in p else "n/a" for m in METRICS]
             lines.append(f"| {name} | " + " | ".join(cells) + " |")
         lines.append("")
         for label, v in res["verdicts"].items():
