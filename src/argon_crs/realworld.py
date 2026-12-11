@@ -167,3 +167,14 @@ def ai_optout_for(full_name: str) -> str | None:
     if _gh(f"repos/{full_name}/contents/ai.txt"):
         return "ai.txt present (manual review needed)"
     return find_ai_optout("\n".join(texts), topics)
+
+
+def anonymize_rows(rows: list[dict], order: list[str]) -> tuple[list[dict], dict[str, str]]:
+    """Replace repository names with rw-01, rw-02... (in `order`) and drop test output, for publishing."""
+    mapping = {name: f"rw-{i:02d}" for i, name in enumerate(order, 1)}
+    out = []
+    for row in rows:
+        clean = {k: v for k, v in row.items() if k != "log_tail"}
+        clean["repo"] = mapping[row["repo"]]
+        out.append(clean)
+    return out, mapping

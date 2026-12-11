@@ -26,3 +26,7 @@ results/tmp/
 # Real-world check: other people's code is cloned locally for testing and never committed
 realworld/repos/
 realworld/private/
+# Raw real-world results name the repositories; only the anonymized copy in realworld/results/ is committed
+realworld/outcomes.jsonl
+realworld/excluded.json
+realworld/splits.json

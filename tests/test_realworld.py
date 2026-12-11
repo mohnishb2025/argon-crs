@@ -87,3 +87,20 @@ def test_ai_optout_topic_detected():
 ])
 def test_ordinary_text_not_flagged(text):
     assert find_ai_optout(text, topics=[]) is None
+
+
+from argon_crs.realworld import anonymize_rows
+
+
+def test_anonymize_rows_replaces_names_and_drops_logs():
+    rows = [
+        {"repo": "b__two", "package": "lodash", "action": "bump_latest", "status": "ok", "log_tail": "secret path /home/x"},
+        {"repo": "a__one", "package": "qs", "action": "baseline", "status": "ok", "log_tail": "..."},
+        {"repo": "b__two", "package": "qs", "action": "suppress", "status": "not_run"},
+    ]
+    out, mapping = anonymize_rows(rows, order=["b__two", "a__one"])
+    assert mapping == {"b__two": "rw-01", "a__one": "rw-02"}
+    assert [r["repo"] for r in out] == ["rw-01", "rw-02", "rw-01"]
+    assert all("log_tail" not in r for r in out)
+    assert out[0]["package"] == "lodash" and out[0]["status"] == "ok"
+    assert rows[0]["repo"] == "b__two"  # input not modified
