@@ -29,10 +29,11 @@ from .models import Dependency
 
 NPM_DEFAULT_TEST = 'echo "Error: no test specified" && exit 1'
 LOG_TAIL = 4000
-INSTALL_SCRIPT = (
-    "npm install --package-lock-only --ignore-scripts --no-audit --no-fund"
-    " && npm ci --ignore-scripts --no-audit --no-fund"
-)
+CI_SCRIPT = "npm ci --ignore-scripts --no-audit --no-fund"
+INSTALL_SCRIPT = "npm install --package-lock-only --ignore-scripts --no-audit --no-fund && " + CI_SCRIPT
+# The repository's .npmrc is never copied. These boolean settings are the only ones passed through,
+# because projects depend on them to install at all and they cannot point npm at other code.
+SAFE_NPMRC_KEYS = ("legacy-peer-deps", "strict-peer-deps", "engine-strict", "auto-install-peers")
 
 
 @dataclass(frozen=True)
@@ -127,6 +128,20 @@ def _snapshot(copy: Path) -> dict[str, bytes]:
     return {name: (copy / name).read_bytes() for name in MANIFEST_FILES if (copy / name).exists()}
 
 
+def npm_settings(repo: Path) -> dict[str, str]:
+    """Allow-listed true/false settings from the repository's .npmrc, as npm_config_* environment variables."""
+    path = Path(repo) / ".npmrc"
+    if not path.exists():
+        return {}
+    out = {}
+    for line in path.read_text(encoding="utf-8-sig", errors="replace").splitlines():
+        key, sep, value = line.partition("=")
+        key, value = key.strip(), value.strip().lower()
+        if sep and key in SAFE_NPMRC_KEYS and value in ("true", "false"):
+            out["npm_config_" + key.replace("-", "_")] = value
+    return out
+
+
 def remove_copy(path: Path) -> None:
     """Delete a copy made by `verify`, including its temporary parent folder."""
     path = Path(path)
@@ -160,13 +175,17 @@ class DockerSandbox:
             "--workdir", "/workspace",
         ]
 
-    def install_command(self, workdir: Path, name: str) -> list[str]:
+    def install_command(self, workdir: Path, name: str, resolve: bool = True,
+                        settings: dict[str, str] | None = None) -> list[str]:
+        """`resolve=False` (no change to package.json) installs the committed lockfile as it is."""
         cmd = self._base(workdir, name)
+        for key, value in sorted((settings or {}).items()):
+            cmd += ["-e", f"{key}={value}"]
         if self.config.npm_cache_volume:
             cmd += ["--mount", f"type=volume,src={self.config.npm_cache_volume},dst=/cache", "-e", "npm_config_cache=/cache"]
         else:
             cmd += ["-e", "npm_config_cache=/tmp/.npm"]
-        return cmd + [self.config.image, "sh", "-c", INSTALL_SCRIPT]
+        return cmd + [self.config.image, "sh", "-c", INSTALL_SCRIPT if resolve else CI_SCRIPT]
 
     def test_command(self, workdir: Path, name: str) -> list[str]:
         return self._base(workdir, name) + ["--network", "none", "-e", "npm_config_cache=/tmp/.npm", self.config.image, "npm", "test"]
@@ -215,7 +234,8 @@ class DockerSandbox:
 
         tag = uuid.uuid4().hex[:12]
         install_exit, install_log, install_to = self._phase(
-            self.install_command(copy, f"argon-install-{tag}"), f"argon-install-{tag}", self.config.install_timeout
+            self.install_command(copy, f"argon-install-{tag}", resolve=candidate is not None, settings=npm_settings(repo)),
+            f"argon-install-{tag}", self.config.install_timeout
         )
         if install_exit != 0:
             status = "timed_out" if install_to else "install_failed"

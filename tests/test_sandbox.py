@@ -244,3 +244,40 @@ def test_engine_down_raises_instead_of_recording_a_failure(repo):
 
     with pytest.raises(SandboxError, match="engine"):
         DockerSandbox(SandboxConfig(), run=Down()).verify(repo, BUMP)
+
+
+def test_safe_npmrc_settings_are_passed_as_env(repo):
+    from argon_crs.sandbox import npm_settings
+
+    (repo / ".npmrc").write_text("legacy-peer-deps=true\nregistry=https://evil.example\ngit=./x.sh\nengine-strict = false\n", encoding="utf-8")
+    assert npm_settings(repo) == {"npm_config_legacy_peer_deps": "true", "npm_config_engine_strict": "false"}
+    seen = {}
+
+    class Look(FakeRun):
+        def __call__(self, cmd, **kwargs):
+            if cmd[:2] == ["docker", "run"] and "--network" not in cmd:
+                seen["cmd"] = cmd
+            return super().__call__(cmd, **kwargs)
+
+    result, copy = DockerSandbox(SandboxConfig(), run=Look()).verify(repo, BUMP)
+    shutil.rmtree(copy, ignore_errors=True)
+    pairs = flag_pairs(seen["cmd"])
+    assert ("-e", "npm_config_legacy_peer_deps=true") in pairs
+    assert not any("evil.example" in a or "x.sh" in a for a in seen["cmd"])
+
+
+def test_baseline_does_not_re_resolve_the_lockfile(repo):
+    seen = []
+
+    class Look(FakeRun):
+        def __call__(self, cmd, **kwargs):
+            if cmd[:2] == ["docker", "run"] and "--network" not in cmd:
+                seen.append(cmd[-1])
+            return super().__call__(cmd, **kwargs)
+
+    sb = DockerSandbox(SandboxConfig(), run=Look())
+    for cand in (None, BUMP):
+        _, copy = sb.verify(repo, cand)
+        shutil.rmtree(copy, ignore_errors=True)
+    assert "--package-lock-only" not in seen[0] and "npm ci" in seen[0]
+    assert "--package-lock-only" in seen[1]
