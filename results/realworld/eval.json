@@ -1,0 +1,736 @@
+{
+  "created": "2026-12-11T07:05:55+00:00",
+  "reward_config": {
+    "fail": -1.0,
+    "fixed": 1.0,
+    "minor": 0.1,
+    "major": 0.3,
+    "per_lock_change": 0.01,
+    "lock_cap": 20,
+    "remove": 1.0,
+    "suppress_ok": 0.3,
+    "suppress_bad": -1.0,
+    "suppress_unknown": 0.0,
+    "not_removed": -0.5
+  },
+  "train_decisions": 157,
+  "alpha": 1.0,
+  "splits": {
+    "realworld": {
+      "split": "realworld",
+      "ground_truth": false,
+      "n_decisions": 44,
+      "n_repos": 12,
+      "dropped": 0,
+      "no_candidates": 2,
+      "alpha": 1.0,
+      "seeds": 20,
+      "budget": 3,
+      "policies": {
+        "random": {
+          "reward": {
+            "mean": 0.09672727272727276,
+            "ci": [
+              -0.41163916160593783,
+              0.5542402743902437
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.5954545454545455,
+            "ci": [
+              0.3148534127347687,
+              0.8577027027027027
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.36590909090909096,
+            "ci": [
+              0.09486111111111113,
+              0.663564088983051
+            ]
+          },
+          "suppressed": {
+            "mean": 0.03863636363636364,
+            "ci": [
+              0.008064516129032258,
+              0.0807738095238095
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.6613636363636364,
+            "ci": [
+              0.35890272556390984,
+              0.9411996904024766
+            ]
+          },
+          "runs": {
+            "mean": 1.2772727272727273,
+            "ci": [
+              1.029624183006536,
+              1.5368283991228069
+            ]
+          }
+        },
+        "always:bump_min_fix": {
+          "reward": {
+            "mean": 0.2777272727272727,
+            "ci": [
+              -0.2989078755113967,
+              0.7879390086206897
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.29545454545454547,
+            "ci": [
+              0.0,
+              0.6140350877192983
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.25,
+            "ci": [
+              1.0,
+              1.5087719298245614
+            ]
+          }
+        },
+        "always:bump_latest": {
+          "reward": {
+            "mean": -0.017045454545454558,
+            "ci": [
+              -0.5,
+              0.4480241379310343
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.5681818181818182,
+            "ci": [
+              0.28332547169811323,
+              0.8478425559947298
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.4318181818181818,
+            "ci": [
+              0.15215744400527012,
+              0.7166745283018867
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.3863636363636365,
+            "ci": [
+              1.1521574440052702,
+              1.6140688259109308
+            ]
+          }
+        },
+        "rule": {
+          "reward": {
+            "mean": 0.23068181818181824,
+            "ci": [
+              -0.3302377435064934,
+              0.7545969172297299
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.6363636363636364,
+            "ci": [
+              0.3454388714733543,
+              0.9333333333333333
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.29545454545454547,
+            "ci": [
+              0.0,
+              0.6140350877192983
+            ]
+          },
+          "suppressed": {
+            "mean": 0.06818181818181818,
+            "ci": [
+              0.0,
+              0.15151515151515152
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.6363636363636364,
+            "ci": [
+              0.3454388714733543,
+              0.9333333333333333
+            ]
+          },
+          "runs": {
+            "mean": 1.1818181818181819,
+            "ci": [
+              0.8928571428571429,
+              1.4736842105263157
+            ]
+          }
+        },
+        "linucb": {
+          "reward": {
+            "mean": 0.29136363636363644,
+            "ci": [
+              -0.29376286594761164,
+              0.8146716216216217
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.29545454545454547,
+            "ci": [
+              0.0,
+              0.6140350877192983
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.25,
+            "ci": [
+              1.0,
+              1.5087719298245614
+            ]
+          }
+        },
+        "oracle": {
+          "reward": {
+            "mean": 0.2913636363636364,
+            "ci": [
+              -0.29376286594761164,
+              0.8146716216216217
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.29545454545454547,
+            "ci": [
+              0.0,
+              0.6140350877192983
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.25,
+            "ci": [
+              1.0,
+              1.5087719298245614
+            ]
+          }
+        }
+      },
+      "verdicts": {
+        "linucb vs rule": {
+          "mean_diff": 0.06068181818181818,
+          "ci": [
+            0.0,
+            0.13484848484848486
+          ],
+          "verdict": "no clear difference",
+          "wins": 3,
+          "losses": 0
+        },
+        "linucb vs always:bump_min_fix": {
+          "mean_diff": 0.013636363636363636,
+          "ci": [
+            0.0,
+            0.0375
+          ],
+          "verdict": "no clear difference",
+          "wins": 2,
+          "losses": 0
+        },
+        "linucb vs always:bump_latest": {
+          "mean_diff": 0.3084090909090909,
+          "ci": [
+            0.13583824685534593,
+            0.6280916666666665
+          ],
+          "verdict": "better",
+          "wins": 18,
+          "losses": 0
+        }
+      },
+      "linucb_seed_reward_std": 5.551115123125783e-17
+    },
+    "realworld_tests": {
+      "split": "realworld_tests",
+      "ground_truth": false,
+      "n_decisions": 23,
+      "n_repos": 9,
+      "dropped": 0,
+      "no_candidates": 2,
+      "alpha": 1.0,
+      "seeds": 20,
+      "budget": 3,
+      "policies": {
+        "random": {
+          "reward": {
+            "mean": 0.48232608695652174,
+            "ci": [
+              0.3107855158730159,
+              0.6193473286290322
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.8043478260869565,
+            "ci": [
+              0.6677857142857144,
+              0.9137931034482759
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.15869565217391307,
+            "ci": [
+              0.06399090909090911,
+              0.2694730392156861
+            ]
+          },
+          "suppressed": {
+            "mean": 0.03695652173913044,
+            "ci": [
+              0.0,
+              0.10833333333333334
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9173913043478261,
+            "ci": [
+              0.8352941176470587,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.1195652173913044,
+            "ci": [
+              1.0062127976190476,
+              1.2416666666666667
+            ]
+          }
+        },
+        "always:bump_min_fix": {
+          "reward": {
+            "mean": 0.7543478260869566,
+            "ci": [
+              0.6653846153846156,
+              0.8408333333333333
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.043478260869565216,
+            "ci": [
+              0.0,
+              0.11764705882352941
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.0434782608695652,
+            "ci": [
+              1.0,
+              1.1176470588235294
+            ]
+          }
+        },
+        "always:bump_latest": {
+          "reward": {
+            "mean": 0.2169565217391304,
+            "ci": [
+              -0.13544999999999988,
+              0.4595035714285714
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.6956521739130435,
+            "ci": [
+              0.47058823529411764,
+              0.8571428571428571
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.30434782608695654,
+            "ci": [
+              0.14285714285714285,
+              0.5294117647058824
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.3043478260869565,
+            "ci": [
+              1.1428571428571428,
+              1.5294117647058822
+            ]
+          }
+        },
+        "rule": {
+          "reward": {
+            "mean": 0.7286956521739131,
+            "ci": [
+              0.6125881211180124,
+              0.8571428571428573
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.9130434782608695,
+            "ci": [
+              0.8,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.043478260869565216,
+            "ci": [
+              0.0,
+              0.11764705882352941
+            ]
+          },
+          "suppressed": {
+            "mean": 0.043478260869565216,
+            "ci": [
+              0.0,
+              0.16666666666666666
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9130434782608695,
+            "ci": [
+              0.8,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.0,
+            "ci": [
+              0.85,
+              1.1111111111111112
+            ]
+          }
+        },
+        "linucb": {
+          "reward": {
+            "mean": 0.7673913043478262,
+            "ci": [
+              0.6683591176470589,
+              0.8761538461538462
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.043478260869565216,
+            "ci": [
+              0.0,
+              0.11764705882352941
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.0434782608695652,
+            "ci": [
+              1.0,
+              1.1176470588235294
+            ]
+          }
+        },
+        "oracle": {
+          "reward": {
+            "mean": 0.7673913043478262,
+            "ci": [
+              0.6683591176470589,
+              0.8761538461538462
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.043478260869565216,
+            "ci": [
+              0.0,
+              0.11764705882352941
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.0434782608695652,
+            "ci": [
+              1.0,
+              1.1176470588235294
+            ]
+          }
+        }
+      },
+      "verdicts": {
+        "linucb vs rule": {
+          "mean_diff": 0.03869565217391304,
+          "ci": [
+            0.0,
+            0.14833333333333332
+          ],
+          "verdict": "no clear difference",
+          "wins": 1,
+          "losses": 0
+        },
+        "linucb vs always:bump_min_fix": {
+          "mean_diff": 0.013043478260869565,
+          "ci": [
+            0.0,
+            0.05294117647058823
+          ],
+          "verdict": "no clear difference",
+          "wins": 1,
+          "losses": 0
+        },
+        "linucb vs always:bump_latest": {
+          "mean_diff": 0.5504347826086956,
+          "ci": [
+            0.328305,
+            0.9581249999999999
+          ],
+          "verdict": "better",
+          "wins": 14,
+          "losses": 0
+        }
+      },
+      "linucb_seed_reward_std": 1.1102230246251565e-16
+    }
+  },
+  "intro": [
+    "The policy was trained only on the synthetic corpus (`corpus/`, train split) and never saw these repositories.",
+    "Each candidate fix was applied to a real open-source repository at a pinned commit and the repository's own `npm test` was run in the locked-down sandbox.",
+    "How the repositories were chosen, and their licenses, is in [realworld/README.md](../realworld/README.md). Results name repositories only as rw-01, rw-02, ...",
+    "",
+    "Two splits:",
+    "",
+    "- `realworld`: every repository whose unchanged tests passed during measurement.",
+    "- `realworld_tests`: only those whose `npm test` runs a test runner. In the others it only runs a linter or prints a message, so a pass there means the fix installs, not that behaviour is preserved.",
+    "",
+    "Even in `realworld_tests`, a pass means the repository's own tests still pass. They may not exercise the upgraded package."
+  ]
+}

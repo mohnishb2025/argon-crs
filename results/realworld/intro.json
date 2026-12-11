@@ -1,0 +1,12 @@
+[
+  "The policy was trained only on the synthetic corpus (`corpus/`, train split) and never saw these repositories.",
+  "Each candidate fix was applied to a real open-source repository at a pinned commit and the repository's own `npm test` was run in the locked-down sandbox.",
+  "How the repositories were chosen, and their licenses, is in [realworld/README.md](../realworld/README.md). Results name repositories only as rw-01, rw-02, ...",
+  "",
+  "Two splits:",
+  "",
+  "- `realworld`: every repository whose unchanged tests passed during measurement.",
+  "- `realworld_tests`: only those whose `npm test` runs a test runner. In the others it only runs a linter or prints a message, so a pass there means the fix installs, not that behaviour is preserved.",
+  "",
+  "Even in `realworld_tests`, a pass means the repository's own tests still pass. They may not exercise the upgraded package."
+]
