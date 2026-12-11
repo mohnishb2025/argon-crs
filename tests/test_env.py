@@ -91,3 +91,13 @@ def test_env_drops_decisions_without_outcomes(env):
 def test_suppress_with_unknown_reachability_scores_zero():
     s = row(action="suppress", status="not_run", vuln_removed=False, distance="none", lock_changed=0)
     assert reward(s, {"reachable": None}, CFG) == 0.0
+
+
+def test_env_counts_decisions_without_any_fix_apart(env):
+    from dataclasses import replace
+
+    d = env.contexts[("repo-002", "p")]
+    env.contexts[("repo-002", "p")] = replace(d, ctx=replace(d.ctx, candidates=[]))
+    assert env.decisions("heldout_repo") == []
+    assert env.dropped["heldout_repo"] == 0
+    assert env.no_candidates["heldout_repo"] == 1

@@ -1,3 +1,4 @@
+import json
 import pytest
 
 from argon_crs.realworld import screen_manifest, screen_repo
@@ -104,3 +105,49 @@ def test_anonymize_rows_replaces_names_and_drops_logs():
     assert all("log_tail" not in r for r in out)
     assert out[0]["package"] == "lodash" and out[0]["status"] == "ok"
     assert rows[0]["repo"] == "b__two"  # input not modified
+
+
+from argon_crs.realworld import classify_test_command
+
+
+def write_repo(tmp_path, scripts, gruntfile=None):
+    (tmp_path / "package.json").write_text(json.dumps({"name": "x", "scripts": scripts}), encoding="utf-8")
+    if gruntfile is not None:
+        (tmp_path / "Gruntfile.js").write_text(gruntfile, encoding="utf-8")
+    return tmp_path
+
+
+@pytest.mark.parametrize("scripts, kind", [
+    ({"test": "echo \"Testing is just build at the moment\""}, "none"),
+    ({}, "none"),
+    ({"test": "eslint --ext .js ./ --fix && echo '\n done \n'"}, "lint"),
+    ({"test": "jest"}, "tests"),
+    ({"test": "rimraf dist coverage && jest --coverage"}, "tests"),
+    ({"test": "./node_modules/mocha/bin/mocha ./test"}, "tests"),
+    ({"test": "cross-env NODE_ENV=test nyc mocha"}, "tests"),
+    ({"test": "tsc"}, "none"),
+    ({"test": "npm run lint", "lint": "eslint ."}, "lint"),
+    ({"test": "npm run lint && npm run unit", "lint": "eslint .", "unit": "vitest run"}, "tests"),
+    ({"pretest": "npm run lint", "lint": "eslint .", "test": "jest"}, "tests"),
+    ({"test": "npm run test"}, "none"),  # a script that calls itself checks nothing
+])
+def test_test_kind(tmp_path, scripts, kind):
+    assert classify_test_command(write_repo(tmp_path, scripts)) == kind
+
+
+GRUNTFILE = """
+module.exports = function (grunt) {
+  grunt.registerTask("default", ["eslint"]);
+  grunt.registerTask('test', ['jshint', 'mochaTest']);
+  grunt.registerTask("ci", ["test"]);
+};
+"""
+
+
+@pytest.mark.parametrize("command, kind", [("grunt", "lint"), ("grunt test", "tests"), ("grunt ci", "tests")])
+def test_test_kind_reads_grunt_tasks(tmp_path, command, kind):
+    assert classify_test_command(write_repo(tmp_path, {"test": command}, GRUNTFILE)) == kind
+
+
+def test_test_kind_unknown_grunt_task_is_not_counted(tmp_path):
+    assert classify_test_command(write_repo(tmp_path, {"test": "grunt"}, "module.exports = () => {};")) == "none"

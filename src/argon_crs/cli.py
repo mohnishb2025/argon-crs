@@ -243,6 +243,31 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_eval_real(args: argparse.Namespace) -> int:
+    from .env import RemediationEnv
+    from .evaluate import render_evaluation_md, run_realworld_evaluation, select_alpha
+
+    symbols = load_symbols(args.symbols)
+    cache = Path("results/tmp")
+    train_env = RemediationEnv.from_corpus(args.corpus, args.snapshot_dir, symbols, cache_dir=cache)
+    real_env = RemediationEnv.from_corpus(args.real, args.real_snapshot, symbols, cache_dir=cache)
+    if args.alpha_from and args.alpha_from.exists():
+        alpha = float(json.loads(args.alpha_from.read_text(encoding="utf-8"))["alpha"])
+    else:
+        alpha = select_alpha(train_env, train_env.decisions("train"))
+    intro = json.loads(args.intro.read_text(encoding="utf-8")) if args.intro and args.intro.exists() else None
+    results = run_realworld_evaluation(real_env, train_env, alpha, seeds=args.seeds,
+                                       extra={"intro": intro} if intro else None)
+    for path in (args.out, args.md):
+        path.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
+    args.md.write_text(render_evaluation_md(results, title="Real-world check", command="argon eval-real"), encoding="utf-8")
+    for split, res in results["splits"].items():
+        print(f"{split}: {res['n_decisions']} decisions, {res['verdicts']['linucb vs rule']['verdict']} (LinUCB vs rule)")
+    print(f"report: {args.md}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="argon", description="Find and fix vulnerable npm dependencies.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -280,6 +305,19 @@ def build_parser() -> argparse.ArgumentParser:
     p_eval.add_argument("--md", type=Path, default=Path("docs/evaluation.md"))
     p_eval.add_argument("--model", type=Path, default=Path("results/linucb.json"))
     p_eval.set_defaults(func=_cmd_eval)
+    p_real = sub.add_parser("eval-real", help="test the policy trained on the synthetic corpus on real repositories")
+    p_real.add_argument("--real", type=Path, default=Path("realworld"))
+    p_real.add_argument("--real-snapshot", type=Path, required=True)
+    p_real.add_argument("--corpus", type=Path, default=Path("corpus"))
+    p_real.add_argument("--snapshot-dir", type=Path, required=True, help="the synthetic corpus's snapshot")
+    p_real.add_argument("--symbols", type=Path, default=DEFAULT_SYMBOLS)
+    p_real.add_argument("--alpha-from", type=Path, default=Path("results/eval.json"),
+                        help="reuse the exploration weight chosen by `argon eval`")
+    p_real.add_argument("--intro", type=Path, default=None, help="JSON list of lines to put at the top of the report")
+    p_real.add_argument("--seeds", type=int, default=20)
+    p_real.add_argument("--out", type=Path, default=Path("results/realworld/eval.json"))
+    p_real.add_argument("--md", type=Path, default=Path("docs/realworld.md"))
+    p_real.set_defaults(func=_cmd_eval_real)
     return parser
 
 

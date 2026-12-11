@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-09T22:22:32+00:00",
+  "created": "2026-12-11T07:05:47+00:00",
   "reward_config": {
     "fail": -1.0,
     "fixed": 1.0,
@@ -10,6 +10,7 @@
     "remove": 1.0,
     "suppress_ok": 0.3,
     "suppress_bad": -1.0,
+    "suppress_unknown": 0.0,
     "not_removed": -0.5
   },
   "train_decisions": 157,
@@ -17,9 +18,11 @@
   "splits": {
     "heldout_repo": {
       "split": "heldout_repo",
+      "ground_truth": true,
       "n_decisions": 66,
       "n_repos": 36,
       "dropped": 0,
+      "no_candidates": 0,
       "alpha": 1.0,
       "seeds": 20,
       "budget": 3,
@@ -44,6 +47,13 @@
             "ci": [
               0.06267165492957748,
               0.15477747252747245
+            ]
+          },
+          "suppressed": {
+            "mean": 0.1727272727272727,
+            "ci": [
+              0.1333134920634921,
+              0.21324171335200742
             ]
           },
           "unsafe_suppress": {
@@ -90,6 +100,13 @@
               0.12280701754385964
             ]
           },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
           "unsafe_suppress": {
             "mean": 0.0,
             "ci": [
@@ -132,6 +149,13 @@
             "ci": [
               0.08196721311475409,
               0.265625
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
             ]
           },
           "unsafe_suppress": {
@@ -178,6 +202,13 @@
               0.12280701754385964
             ]
           },
+          "suppressed": {
+            "mean": 0.07575757575757576,
+            "ci": [
+              0.016666666666666666,
+              0.14285714285714285
+            ]
+          },
           "unsafe_suppress": {
             "mean": 0.0,
             "ci": [
@@ -220,6 +251,13 @@
             "ci": [
               0.0007352941176470588,
               0.006140350877192983
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
             ]
           },
           "unsafe_suppress": {
@@ -266,6 +304,13 @@
               0.0
             ]
           },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
           "unsafe_suppress": {
             "mean": 0.0,
             "ci": [
@@ -291,37 +336,45 @@
       },
       "verdicts": {
         "linucb vs rule": {
-          "mean_diff": 0.14115151515151514,
+          "mean_diff": 0.14115151515151517,
           "ci": [
             0.0642282575757576,
-            0.2388430357142856
+            0.23884303571428564
           ],
-          "verdict": "better"
+          "verdict": "better",
+          "wins": 10,
+          "losses": 5
         },
         "linucb vs always:bump_min_fix": {
-          "mean_diff": 0.12827272727272723,
+          "mean_diff": 0.12827272727272726,
           "ci": [
-            0.05213553391053388,
-            0.22522502367424235
+            0.05213553391053391,
+            0.22522502367424238
           ],
-          "verdict": "better"
+          "verdict": "better",
+          "wins": 36,
+          "losses": 0
         },
         "linucb vs always:bump_latest": {
           "mean_diff": 0.4917575757575758,
           "ci": [
-            0.3366605129076088,
+            0.33666051290760873,
             0.6711828017343784
           ],
-          "verdict": "better"
+          "verdict": "better",
+          "wins": 52,
+          "losses": 6
         }
       },
       "linucb_seed_reward_std": 0.02251075653503484
     },
     "heldout_package": {
       "split": "heldout_package",
+      "ground_truth": true,
       "n_decisions": 52,
       "n_repos": 30,
       "dropped": 0,
+      "no_candidates": 0,
       "alpha": 1.0,
       "seeds": 20,
       "budget": 3,
@@ -346,6 +399,13 @@
             "ci": [
               0.02127659574468085,
               0.1800454545454543
+            ]
+          },
+          "suppressed": {
+            "mean": 0.13942307692307693,
+            "ci": [
+              0.09284503631961262,
+              0.18819081439393937
             ]
           },
           "unsafe_suppress": {
@@ -392,6 +452,13 @@
               0.1800454545454543
             ]
           },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
           "unsafe_suppress": {
             "mean": 0.0,
             "ci": [
@@ -434,6 +501,13 @@
             "ci": [
               0.02127659574468085,
               0.1800454545454543
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
             ]
           },
           "unsafe_suppress": {
@@ -480,6 +554,13 @@
               0.1800454545454543
             ]
           },
+          "suppressed": {
+            "mean": 0.057692307692307696,
+            "ci": [
+              0.0,
+              0.13636363636363635
+            ]
+          },
           "unsafe_suppress": {
             "mean": 0.0,
             "ci": [
@@ -522,6 +603,13 @@
             "ci": [
               0.02127659574468085,
               0.1800454545454543
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
             ]
           },
           "unsafe_suppress": {
@@ -568,6 +656,13 @@
               0.1800454545454543
             ]
           },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
           "unsafe_suppress": {
             "mean": 0.0,
             "ci": [
@@ -593,20 +688,24 @@
       },
       "verdicts": {
         "linucb vs rule": {
-          "mean_diff": 0.026153846153846146,
+          "mean_diff": 0.026153846153846153,
           "ci": [
-            -0.010942956349206324,
+            -0.01094295634920632,
             0.07928360507246374
           ],
-          "verdict": "no clear difference"
+          "verdict": "no clear difference",
+          "wins": 3,
+          "losses": 18
         },
         "linucb vs always:bump_min_fix": {
           "mean_diff": 0.03346153846153846,
           "ci": [
-            0.006187149234693818,
-            0.06297051164215689
+            0.006187149234693878,
+            0.06297051164215686
           ],
-          "verdict": "better"
+          "verdict": "better",
+          "wins": 13,
+          "losses": 0
         },
         "linucb vs always:bump_latest": {
           "mean_diff": 0.17846153846153848,
@@ -614,7 +713,9 @@
             0.1388865740740741,
             0.21573389668367343
           ],
-          "verdict": "better"
+          "verdict": "better",
+          "wins": 34,
+          "losses": 0
         }
       },
       "linucb_seed_reward_std": 0.012209191173555562

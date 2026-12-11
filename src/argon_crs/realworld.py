@@ -178,3 +178,71 @@ def anonymize_rows(rows: list[dict], order: list[str]) -> tuple[list[dict], dict
         clean["repo"] = mapping[row["repo"]]
         out.append(clean)
     return out, mapping
+
+
+# What a repository's `npm test` actually checks. A run "passes" only in the sense its test command
+# allows: an `echo` passes whatever the code does, a linter only checks style and syntax.
+LINT_TOOLS = frozenset({"eslint", "jshint", "jscs", "tslint", "standard", "semistandard", "prettier", "xo"})
+QUIET_TOOLS = frozenset({"echo", "exit", "true", "false", "rimraf", "rm", "del", "del-cli", "mkdir", "cp", "mv",
+                         "cd", "shx", "tsc", "tspc", "babel", "webpack", "rollup", "cat", "printf"})
+WRAPPERS = frozenset({"npx", "cross-env", "nyc", "c8", "env", "dotenv", "istanbul"})
+GRUNT_TESTS = frozenset({"mochatest", "mocha", "simplemocha", "mocha_istanbul", "jasmine", "jasmine_node",
+                         "nodeunit", "karma", "jest", "ava", "tape", "qunit"})
+_SPLIT = re.compile(r"&&|\|\||;|\|")
+_GRUNT_TASK = re.compile(r"registerTask\(\s*['\"]([\w:-]+)['\"]\s*,\s*(?:['\"][^'\"]*['\"]\s*,\s*)?\[([^\]]*)\]")
+
+
+def _grunt_kinds(repo: Path, tasks: list[str], seen: set[str]) -> set[str]:
+    try:
+        text = (repo / "Gruntfile.js").read_text(encoding="utf-8")
+    except OSError:
+        return set()
+    aliases = {name: re.findall(r"['\"]([\w:-]+)['\"]", body) for name, body in _GRUNT_TASK.findall(text)}
+    kinds: set[str] = set()
+    for task in tasks:
+        base = task.split(":", 1)[0]
+        if base in seen:
+            continue
+        seen.add(base)
+        if base in aliases:
+            kinds |= _grunt_kinds(repo, aliases[base], seen)
+        elif base.lower() in LINT_TOOLS:
+            kinds.add("lint")
+        elif base.lower() in GRUNT_TESTS:
+            kinds.add("tests")
+    return kinds
+
+
+def _command_kinds(repo: Path, scripts: dict, script: str, seen: set[str]) -> set[str]:
+    if script in seen or script not in scripts:
+        return set()
+    seen = seen | {script}
+    kinds: set[str] = set()
+    for part in _SPLIT.split(str(scripts[script])):
+        words = part.split()
+        while words and ("=" in words[0] or words[0] in WRAPPERS):
+            words = words[1:]
+        if not words:
+            continue
+        tool = words[0].replace("\\", "/").rsplit("/", 1)[-1]
+        args = [w for w in words[1:] if not w.startswith("-")]
+        if tool in ("npm", "yarn", "pnpm"):
+            target = args[1] if args[:1] == ["run"] and len(args) > 1 else (args[0] if args else "")
+            kinds |= _command_kinds(repo, scripts, target, seen)
+        elif tool == "grunt":
+            kinds |= _grunt_kinds(repo, args or ["default"], set())
+        elif tool in LINT_TOOLS:
+            kinds.add("lint")
+        elif tool not in QUIET_TOOLS:
+            kinds.add("tests")
+    return kinds
+
+
+def classify_test_command(repo: Path) -> str:
+    """'tests' if `npm test` runs a test runner or script, 'lint' if it only runs linters, else 'none'."""
+    manifest = json.loads((Path(repo) / "package.json").read_text(encoding="utf-8"))
+    scripts = manifest.get("scripts") or {}
+    kinds: set[str] = set()
+    for name in ("pretest", "test", "posttest"):
+        kinds |= _command_kinds(Path(repo), scripts, name, set())
+    return "tests" if "tests" in kinds else ("lint" if "lint" in kinds else "none")

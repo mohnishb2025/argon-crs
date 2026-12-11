@@ -150,3 +150,71 @@ def test_evaluate_can_train_on_one_env_and_test_on_another():
     assert res["n_decisions"] == 10
     assert res["policies"]["linucb"]["reward"]["mean"] >= res["policies"]["random"]["reward"]["mean"]
     assert res["policies"]["oracle"]["suppressed"]["mean"] == 0.0
+
+
+def real_env(n=10):
+    real = make_env(n)
+    real.splits = {"realworld": [f"repo-{i:03d}" for i in range(n)], "realworld_tests": [f"repo-{i:03d}" for i in range(n // 2)]}
+    for d in list(real.contexts.values()):
+        real.contexts[(d.repo, d.package)] = type(d)(d.repo, d.ctx, {"reachable": None})
+    return real
+
+
+def test_unsafe_suppress_is_not_reported_without_ground_truth():
+    train_env = make_env(30)
+    train_env.splits = {"train": [f"repo-{i:03d}" for i in range(30)]}
+    res = evaluate(real_env(), "realworld", seeds=1, alpha=0.3, train_env=train_env)
+    assert res["ground_truth"] is False
+    md = render_evaluation_md({"splits": {"realworld": res}})
+    row_ = next(line for line in md.splitlines() if line.startswith("| rule |"))
+    assert row_.split("|")[6].strip() == "n/a"  # unsafe suppress column
+    assert evaluate(make_env(), "train", seeds=1, alpha=0.3)["ground_truth"] is True
+
+
+def test_cli_eval_real_trains_on_corpus_and_tests_on_real_repos(tmp_path, monkeypatch):
+    import json
+
+    import argon_crs.cli as cli
+    from argon_crs.env import RemediationEnv
+
+    train_env = make_env(30)
+    train_env.splits = {"train": [f"repo-{i:03d}" for i in range(30)]}
+    real = real_env()
+    monkeypatch.setattr(RemediationEnv, "from_corpus",
+                        classmethod(lambda cls, corpus, *a, **k: real if corpus.name == "realworld" else train_env))
+    alpha_file = tmp_path / "eval.json"
+    alpha_file.write_text(json.dumps({"alpha": 0.3}), encoding="utf-8")
+    out_json, out_md = tmp_path / "real.json", tmp_path / "realworld.md"
+    code = cli.main(["eval-real", "--real", str(tmp_path / "realworld"), "--real-snapshot", str(tmp_path),
+                     "--corpus", str(tmp_path / "corpus"), "--snapshot-dir", str(tmp_path), "--alpha-from", str(alpha_file),
+                     "--seeds", "2", "--out", str(out_json), "--md", str(out_md)])
+    assert code == 0
+    data = json.loads(out_json.read_text(encoding="utf-8"))
+    assert set(data["splits"]) == {"realworld", "realworld_tests"}
+    assert data["alpha"] == 0.3 and data["splits"]["realworld"]["n_decisions"] == 10
+    assert data["splits"]["realworld_tests"]["n_decisions"] == 5
+    md = out_md.read_text(encoding="utf-8")
+    assert md.startswith("# Real-world check") and "LinUCB vs rule" in md
+
+
+def test_paired_verdict_ignores_float_noise():
+    a = np.array([0.89, 0.7, 1.0, 0.0, 0.89, 0.7])
+    noisy = np.array([np.mean([x] * 20) for x in a]) + np.array([1e-16, 2e-16, 0, 1e-16, 1e-16, 0])
+    v = paired_verdict(noisy, a, seed=0, groups=np.arange(6))
+    assert v["verdict"] == "no clear difference" and v["ci"] == [0.0, 0.0]
+
+
+def test_render_counts_decisions_without_fix():
+    env = make_env()
+    res = evaluate(env, "heldout_repo", seeds=1, alpha=1.0)
+    res["no_candidates"] = 2
+    md = render_evaluation_md({"splits": {"heldout_repo": res}})
+    assert "2 had no fix to try" in md
+
+
+def test_paired_verdict_counts_wins_and_losses():
+    v = paired_verdict(np.array([1.0, 0.5, 0.2, 0.2]), np.array([0.5, 0.5, 0.3, 0.2]), seed=0)
+    assert (v["wins"], v["losses"]) == (1, 1)
+    res = evaluate(make_env(), "heldout_repo", seeds=1, alpha=1.0)
+    md = render_evaluation_md({"splits": {"heldout_repo": res}})
+    assert "Averaged over seeds, LinUCB's first choice scored higher on" in md

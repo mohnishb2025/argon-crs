@@ -67,7 +67,8 @@ class RemediationEnv:
     outcomes: dict[tuple[str, str, str], dict]
     splits: dict[str, list[str]]
     cfg: RewardConfig = field(default_factory=RewardConfig)
-    dropped: dict[str, int] = field(default_factory=dict)
+    dropped: dict[str, int] = field(default_factory=dict)  # had candidates, but some outcome is missing
+    no_candidates: dict[str, int] = field(default_factory=dict)  # no fix, removal or suppress to try
 
     def _complete(self, d: Decision) -> bool:
         return bool(d.ctx.candidates) and all((d.repo, d.package, a) in self.outcomes for a in d.ctx.valid)
@@ -76,7 +77,8 @@ class RemediationEnv:
         repos = set(self.splits[split])
         chosen = [d for key, d in sorted(self.contexts.items()) if d.repo in repos]
         complete = [d for d in chosen if self._complete(d)]
-        self.dropped[split] = len(chosen) - len(complete)
+        self.no_candidates[split] = sum(1 for d in chosen if not d.ctx.candidates)
+        self.dropped[split] = len(chosen) - len(complete) - self.no_candidates[split]
         return complete
 
     def valid(self, d: Decision) -> list[str]:
