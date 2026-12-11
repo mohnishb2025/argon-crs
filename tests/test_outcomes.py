@@ -111,3 +111,12 @@ def test_only_repos_listed_in_splits_are_used(corpus):
     sandbox = FakeSandbox()
     collect_outcomes(corpus, sandbox, corpus / "o.jsonl", contexts_for, workers=1)
     assert {c[0] for c in sandbox.calls} == {"repo-002"}
+
+
+def test_network_errors_are_not_recorded(corpus):
+    sandbox = FakeSandbox(outcomes={("repo-001", "bump_min_same_major"): "network_error"})
+    out = corpus / "o.jsonl"
+    collect_outcomes(corpus, sandbox, out, contexts_for, workers=1)
+    rows = load_outcomes(out)
+    assert ("repo-001", "a", "bump_min_same_major") not in rows  # left for a later run to retry
+    assert ("repo-001", "a", "remove_unused") in rows

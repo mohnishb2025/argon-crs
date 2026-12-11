@@ -83,6 +83,8 @@ def collect_outcomes(corpus_dir: Path, sandbox, out: Path, contexts_for: Context
         if baseline is None:
             result, copy = sandbox.verify(repo, None)
             remove_copy(copy)
+            if result.status == "network_error":
+                return  # not recorded: a later run retries this repository
             baseline = {"repo": name, "package": "", "action": "baseline", "status": result.status,
                         "duration_s": result.duration_s, "log_tail": (result.test_log_tail or result.install_log_tail)[-800:]}
             write(baseline)
@@ -102,6 +104,9 @@ def collect_outcomes(corpus_dir: Path, sandbox, out: Path, contexts_for: Context
                                lock_changed=0, duration_s=0.0)
                 else:
                     result, copy = sandbox.verify(repo, c)
+                    if result.status == "network_error":
+                        remove_copy(copy)
+                        continue  # not recorded: a later run retries it
                     row.update(status=result.status, install_ok=result.install_ok, tests_ok=result.tests_ok,
                                vuln_removed=result.install_ok and _vuln_removed(copy, ctx),
                                lock_changed=result.lock_changed, duration_s=result.duration_s,

@@ -46,6 +46,8 @@ class SandboxConfig:
     install_timeout: int = 300
     test_timeout: int = 300
     npm_cache_volume: str | None = None  # named volume for the install step only; None = fresh cache each run
+    network_retries: int = 2  # install retries after a registry/network error
+    retry_wait: float = 120.0  # seconds before each retry
 
 
 @dataclass(frozen=True)
@@ -59,7 +61,7 @@ class RunResult:
     install_log_tail: str
     test_log_tail: str
     lock_changed: int
-    status: str  # ok | install_failed | tests_failed | timed_out | cannot_verify | manifest_changed
+    status: str  # ok | install_failed | tests_failed | timed_out | cannot_verify | manifest_changed | network_error
 
 
 def has_usable_test_script(repo: Path) -> bool:
@@ -117,6 +119,15 @@ def copy_repo(repo: Path, dest: Path) -> None:
 
 ENGINE_DOWN = ("failed to connect to the docker api", "cannot connect to the docker daemon",
                "error during connect", "docker daemon is not running")
+
+
+NETWORK_ERRORS = ("enotfound", "eai_again", "econnreset", "etimedout", "econnrefused", "socket hang up",
+                  "getaddrinfo", "network request to", "network connectivity")
+
+
+def _network_error(log: str) -> bool:
+    text = log.lower()
+    return any(marker in text for marker in NETWORK_ERRORS)
 
 
 def _engine_down(log: str) -> bool:
@@ -233,12 +244,21 @@ class DockerSandbox:
             return result(status="cannot_verify", test_log_tail="no usable `test` script in package.json"), copy
 
         tag = uuid.uuid4().hex[:12]
-        install_exit, install_log, install_to = self._phase(
-            self.install_command(copy, f"argon-install-{tag}", resolve=candidate is not None, settings=npm_settings(repo)),
-            f"argon-install-{tag}", self.config.install_timeout
-        )
+        for attempt in range(self.config.network_retries + 1):
+            name = f"argon-install-{tag}-{attempt}"
+            install_exit, install_log, install_to = self._phase(
+                self.install_command(copy, name, resolve=candidate is not None, settings=npm_settings(repo)),
+                name, self.config.install_timeout,
+            )
+            if install_exit == 0 or install_to or not _network_error(install_log):
+                break
+            if attempt < self.config.network_retries:
+                time.sleep(self.config.retry_wait)  # the registry or the connection was down; try again
         if install_exit != 0:
-            status = "timed_out" if install_to else "install_failed"
+            if not install_to and _network_error(install_log):
+                status = "network_error"  # says nothing about the candidate
+            else:
+                status = "timed_out" if install_to else "install_failed"
             return result(install_exit=install_exit, timed_out=install_to, install_log_tail=install_log, status=status), copy
 
         try:

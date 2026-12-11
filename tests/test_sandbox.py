@@ -281,3 +281,34 @@ def test_baseline_does_not_re_resolve_the_lockfile(repo):
         shutil.rmtree(copy, ignore_errors=True)
     assert "--package-lock-only" not in seen[0] and "npm ci" in seen[0]
     assert "--package-lock-only" in seen[1]
+
+
+class FlakyNet(FakeRun):
+    """Install fails with a network error `fails` times, then succeeds."""
+
+    def __init__(self, fails):
+        super().__init__()
+        self.fails = fails
+        self.installs = 0
+
+    def __call__(self, cmd, **kwargs):
+        if cmd[:2] == ["docker", "run"] and "--network" not in cmd:
+            self.installs += 1
+            if self.installs <= self.fails:
+                self.commands.append(cmd)
+                return subprocess.CompletedProcess(cmd, 1, "", "npm error code EAI_AGAIN\nnpm error request to https://registry.npmjs.org/x failed")
+        return super().__call__(cmd, **kwargs)
+
+
+def test_network_errors_during_install_are_retried(repo):
+    run = FlakyNet(fails=2)
+    result, copy = DockerSandbox(SandboxConfig(network_retries=2, retry_wait=0), run=run).verify(repo, BUMP)
+    shutil.rmtree(copy, ignore_errors=True)
+    assert result.status == "ok" and run.installs == 3
+
+
+def test_persistent_network_error_is_its_own_status(repo):
+    run = FlakyNet(fails=99)
+    result, copy = DockerSandbox(SandboxConfig(network_retries=2, retry_wait=0), run=run).verify(repo, BUMP)
+    shutil.rmtree(copy, ignore_errors=True)
+    assert result.status == "network_error" and run.installs == 3
