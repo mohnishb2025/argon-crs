@@ -125,11 +125,11 @@ def _cached_contexts(corpus_dir: Path, snapshot_dir: Path, symbols: dict, cache_
     cache = (cache_dir / f"contexts-{h.hexdigest()[:16]}.pkl") if cache_dir else None
     if cache and cache.exists():
         return pickle.loads(cache.read_bytes())
-    from .corpus.outcomes import default_contexts_for
+    from .corpus.outcomes import corpus_repos, default_contexts_for
 
     contexts_for = default_contexts_for(snapshot_dir, symbols)
     out = {}
-    for repo in sorted(p for p in (corpus_dir / "repos").iterdir() if p.is_dir() and p.name not in excluded):
+    for repo in (p for p in corpus_repos(corpus_dir) if p.name not in excluded):
         for ctx in contexts_for(repo):
             out[(repo.name, ctx.finding.dep.name)] = ctx
     if cache:

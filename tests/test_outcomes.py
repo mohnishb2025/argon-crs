@@ -100,3 +100,14 @@ def test_failed_baseline_excluded(corpus):
     excluded = json.loads((corpus / "excluded.json").read_text(encoding="utf-8"))
     assert [e["repo"] for e in excluded] == ["repo-002"]
     assert not any(c[0] == "repo-002" and c[1] != "baseline" for c in sandbox.calls)
+
+
+def test_only_repos_listed_in_splits_are_used(corpus):
+    from argon_crs.corpus.outcomes import corpus_repos
+
+    assert [p.name for p in corpus_repos(corpus)] == ["repo-001", "repo-002"]  # no splits.json: all repos
+    (corpus / "splits.json").write_text(json.dumps({"realworld": ["repo-002"]}), encoding="utf-8")
+    assert [p.name for p in corpus_repos(corpus)] == ["repo-002"]
+    sandbox = FakeSandbox()
+    collect_outcomes(corpus, sandbox, corpus / "o.jsonl", contexts_for, workers=1)
+    assert {c[0] for c in sandbox.calls} == {"repo-002"}

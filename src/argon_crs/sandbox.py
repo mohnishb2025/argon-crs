@@ -114,6 +114,15 @@ def copy_repo(repo: Path, dest: Path) -> None:
         os.chmod(dest, os.stat(dest).st_mode | 0o777)
 
 
+ENGINE_DOWN = ("failed to connect to the docker api", "cannot connect to the docker daemon",
+               "error during connect", "docker daemon is not running")
+
+
+def _engine_down(log: str) -> bool:
+    text = log.lower()
+    return any(marker in text for marker in ENGINE_DOWN)
+
+
 def _snapshot(copy: Path) -> dict[str, bytes]:
     return {name: (copy / name).read_bytes() for name in MANIFEST_FILES if (copy / name).exists()}
 
@@ -178,7 +187,11 @@ class DockerSandbox:
     def _phase(self, cmd: list[str], name: str, timeout: int) -> tuple[int, str, bool]:
         try:
             done = self.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout, check=False)
-            return done.returncode, _tail(done.stdout, done.stderr), False
+            log = _tail(done.stdout, done.stderr)
+            if done.returncode != 0 and _engine_down(log):
+                # The Docker engine itself is unavailable: that says nothing about the candidate, so do not record it.
+                raise SandboxError("the Docker engine stopped responding; start Docker Desktop and rerun (results so far are kept)")
+            return done.returncode, log, False
         except subprocess.TimeoutExpired as exc:
             self.run([self.docker, "rm", "-f", name], capture_output=True, text=True, check=False)
             return 124, _tail(exc.output, exc.stderr, f"\ntimed out after {timeout}s"), True

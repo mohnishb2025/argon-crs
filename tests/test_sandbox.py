@@ -230,3 +230,17 @@ def test_missing_docker_gives_a_clear_error(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "make_sandbox", lambda args: DockerSandbox(SandboxConfig()).ensure_image(tmp_path))
     code = cli.main(["corpus", "outcomes", "--corpus", str(tmp_path), "--snapshot-dir", str(tmp_path)])
     assert code == 2 and "Docker" in capsys.readouterr().err
+
+
+def test_engine_down_raises_instead_of_recording_a_failure(repo):
+    from argon_crs.sandbox import SandboxError
+
+    class Down(FakeRun):
+        def __call__(self, cmd, **kwargs):
+            if cmd[:2] == ["docker", "run"]:
+                msg = "failed to connect to the docker API at npipe:////./pipe/dockerDesktopLinuxEngine"
+                return subprocess.CompletedProcess(cmd, 1, "", msg)
+            return super().__call__(cmd, **kwargs)
+
+    with pytest.raises(SandboxError, match="engine"):
+        DockerSandbox(SandboxConfig(), run=Down()).verify(repo, BUMP)

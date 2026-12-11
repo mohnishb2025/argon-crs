@@ -14,8 +14,10 @@ from ..registry import RegistryClient, write_registry_snapshot
 
 def build_snapshot(corpus_dir: Path, out_dir: Path, transport: Transport, cache_dir: Path | None = None) -> None:
     """Write out_dir/osv.json (every package in every lockfile), npm.json (direct dependencies), kev.json (CVE IDs)."""
+    from .outcomes import corpus_repos
+
     deps = []
-    for repo in sorted((Path(corpus_dir) / "repos").iterdir()):
+    for repo in corpus_repos(corpus_dir):
         deps.extend(parse_lockfile(repo))
     out_dir = Path(out_dir)
     write_snapshot(out_dir / "osv.json", deps, OsvClient(transport, cache_dir),

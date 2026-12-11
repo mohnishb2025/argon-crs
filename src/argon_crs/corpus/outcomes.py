@@ -39,6 +39,18 @@ def _vuln_removed(copy: Path, ctx: DecisionContext) -> bool:
     return version is None or not any(is_affected(version, a) for a in ctx.finding.all_advisories)
 
 
+def corpus_repos(corpus_dir: Path) -> list[Path]:
+    """Repository folders to use: those named in splits.json if it exists, else every folder in repos/."""
+    corpus_dir = Path(corpus_dir)
+    repos = sorted(p for p in (corpus_dir / "repos").iterdir() if p.is_dir())
+    splits_path = corpus_dir / "splits.json"
+    if splits_path.exists():
+        splits = json.loads(splits_path.read_text(encoding="utf-8"))
+        listed = {r for v in splits.values() if isinstance(v, list) for r in v}
+        repos = [p for p in repos if p.name in listed]
+    return repos
+
+
 def default_contexts_for(snapshot_dir: Path, symbols: dict) -> ContextsFor:
     from ..cli import build_sources
     from ..pipeline import decision_contexts
@@ -97,7 +109,7 @@ def collect_outcomes(corpus_dir: Path, sandbox, out: Path, contexts_for: Context
                     remove_copy(copy)
                 write(row)
 
-    repos = sorted(p for p in (corpus_dir / "repos").iterdir() if p.is_dir())
+    repos = corpus_repos(corpus_dir)
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(run_repo, repos))
     (corpus_dir / "excluded.json").write_text(
