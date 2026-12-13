@@ -29,6 +29,8 @@ FEATURE_NAMES = (
     "dist_major",
     "target_esm_only",
     "target_engines_mismatch",
+    "target_peer_conflict",
+    "tree_peer_conflict",
 )
 DIM = len(FEATURE_NAMES)
 
@@ -63,5 +65,7 @@ def features(ctx: DecisionContext, action: str) -> np.ndarray:
         float(c.distance == "major"),
         float(bool(target and info and target in info.esm_only)),
         float(bool(target and info and _engines_mismatch(info.engines_node.get(target)))),
+        float(bool(ctx.peers and ctx.peers.for_action(action))),
+        float(bool(ctx.peers and ctx.peers.existing and c.changes_manifest)),
     ]
     return np.asarray(x, dtype=np.float64)

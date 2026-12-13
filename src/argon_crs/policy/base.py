@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from typing import Protocol
 
 from ..actions import ACTIONS, Candidate
+from ..peers import PeerCheck
 from ..reachability import Reachability
 from ..scanner import Finding
 
@@ -17,6 +18,7 @@ class DecisionContext:
     finding: Finding
     reach: Reachability
     candidates: list[Candidate]
+    peers: PeerCheck | None = None  # predicted npm peer-dependency conflicts; None if not checked
 
     @property
     def valid(self) -> list[str]:
@@ -46,9 +48,11 @@ def in_action_order(actions: list[str]) -> list[str]:
 
 
 def parse_policy(spec: str) -> Policy:
-    """`rule`, `random[:seed]`, `always:<action>` or `linucb:<model.json>`."""
-    from .baselines import AlwaysPolicy, RandomPolicy, RulePolicy
+    """`rule`, `rule+peers`, `random[:seed]`, `always:<action>` or `linucb:<model.json>`."""
+    from .baselines import AlwaysPolicy, PeerAware, RandomPolicy, RulePolicy
 
+    if spec == "rule+peers":
+        return PeerAware(RulePolicy())
     kind, _, arg = spec.partition(":")
     if kind == "rule":
         return RulePolicy()

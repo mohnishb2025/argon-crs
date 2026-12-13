@@ -1,3 +1,4 @@
+import dataclasses
 from argon_crs.actions import Candidate
 from argon_crs.policy.base import DecisionContext, parse_policy
 from argon_crs.policy.baselines import AlwaysPolicy, RandomPolicy, RulePolicy
@@ -47,3 +48,21 @@ def test_parse_policy():
     assert parse_policy("rule").name == "rule"
     assert parse_policy("always:bump_latest").name == "always:bump_latest"
     assert parse_policy("random:3").name == "random"
+
+
+def test_peer_aware_policy_tries_blocked_actions_last():
+    from argon_crs.actions import Candidate
+    from argon_crs.peers import PeerCheck, PeerConflict
+    from argon_crs.policy.base import parse_policy
+    from argon_crs.policy.baselines import PeerAware, RulePolicy
+    from test_features import ctx
+
+    c = ctx(level="imported")
+    conflict = PeerConflict("x@1.0.0", "p", "^1.0.0", "1.2.0")
+    blocked = dataclasses.replace(c, peers=PeerCheck(by_action=(("bump_min_same_major", (conflict,)),)))
+    policy = PeerAware(RulePolicy())
+    assert policy.name == "rule+peers"
+    assert RulePolicy().rank(blocked, blocked.valid) == ["suppress", "bump_min_same_major", "bump_latest"]
+    assert policy.rank(blocked, blocked.valid) == ["suppress", "bump_latest", "bump_min_same_major"]
+    assert policy.rank(c, c.valid) == RulePolicy().rank(c, c.valid)  # no peer data: same as the rule
+    assert parse_policy("rule+peers").name == "rule+peers"

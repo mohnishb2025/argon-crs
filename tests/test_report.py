@@ -73,3 +73,22 @@ def test_report_states_baseline_and_only_claims_runs_that_happened(acme, snapsho
     md = render_markdown(result, reach, broken)
     assert "Tests before any change: tests_failed." in md
     assert "Docker sandbox." not in md.split("## Decisions")[0].replace("Tests before any change", "")
+
+
+def test_report_lists_predicted_peer_conflicts():
+    from argon_crs.peers import PeerCheck, PeerConflict
+    from argon_crs.pipeline import DecisionRecord
+    from argon_crs.report import _decision_section
+    from test_features import ctx
+
+    c = ctx()
+    old = PeerConflict("tslint@5.0.0-dev.0", "typescript", ">=2.0.0", "2.8.0-dev.1")
+    new = PeerConflict("webpack-dev-server@3.11.0", "p", "^1.0.0", "2.0.0")
+    peers = PeerCheck(existing=(old,), by_action=(("bump_latest", (new,)),))
+    d = DecisionRecord("p", c.finding, ["bump_min_same_major", "bump_latest"], note="no candidate passed the tests",
+                       peers=peers)
+    import dataclasses
+
+    text = "\n".join(_decision_section(d, dataclasses.replace(c.reach, imports=[]), None))
+    assert "tslint@5.0.0-dev.0 needs typescript >=2.0.0, would get 2.8.0-dev.1" in text
+    assert "`bump_latest`: webpack-dev-server@3.11.0 needs p ^1.0.0, would get 2.0.0" in text

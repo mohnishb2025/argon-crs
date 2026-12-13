@@ -57,11 +57,15 @@ def default_contexts_for(snapshot_dir: Path, symbols: dict) -> ContextsFor:
     from ..reachability import analyze
     from ..scanner import scan
 
+    from ..peers import PeerData
+
     advisories, registry, kev = build_sources(Path(snapshot_dir), Path(".argon-cache"))
+    peers_path = Path(snapshot_dir) / "peers.json"
+    peer_data = PeerData.load(peers_path) if peers_path.exists() else None
 
     def contexts_for(repo: Path) -> list[DecisionContext]:
         result = scan(repo, advisories, registry, kev)
-        return decision_contexts(result, analyze(repo, result.findings, symbols))
+        return decision_contexts(result, analyze(repo, result.findings, symbols), peer_data, repo)
 
     return contexts_for
 

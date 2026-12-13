@@ -144,6 +144,14 @@ def _comparators(token: str) -> list[tuple[str, Version]]:
     else:
         op, rest = "", token
     major, minor, patch = _partial(rest)
+    exact = _prerelease_version(rest)
+    if exact is not None:  # a full version with a prerelease: keep it in the bound
+        if op in ("", "="):
+            return [("=", exact)]
+        if op in (">=", ">", "<", "<="):
+            return [(op, exact)]
+        upper = _comparators(op + f"{major}.{minor}.{patch}")[1:]
+        return [(">=", exact), *upper]
     if op in ("", "="):
         return _bounds_for_xrange(major, minor, patch)
     if major is None:
@@ -177,12 +185,31 @@ def _comparators(token: str) -> list[tuple[str, Version]]:
     return [(">=", lo), ("<", Version(0, 0, patch + 1))]
 
 
+def _prerelease_version(text: str) -> Version | None:
+    try:
+        v = Version.parse(text.lstrip("v=").split("+", 1)[0])
+    except ValueError:
+        return None
+    return v if v.pre else None
+
+
+def _set_versions(part: str) -> list[str]:
+    """The version texts named in one comparator set."""
+    if " - " in part:
+        return [s.strip() for s in part.split(" - ", 1)]
+    return [token.lstrip("<>=^~") for token in part.split()]
+
+
 def _check(v: Version, op: str, bound: Version) -> bool:
     return {">=": v >= bound, ">": v > bound, "<": v < bound, "<=": v <= bound, "=": v == bound}[op]
 
 
-def satisfies(version: str, range_text: str) -> bool:
-    """npm range check (||, space-joined comparators, hyphen ranges, ^, ~, x-ranges). Raises ValueError if unparsable."""
+def satisfies(version: str, range_text: str, include_prerelease: bool = False) -> bool:
+    """npm range check (||, space-joined comparators, hyphen ranges, ^, ~, x-ranges). Raises ValueError if unparsable.
+
+    Like npm, a prerelease version matches only a comparator set that names the same
+    major.minor.patch with a prerelease, unless `include_prerelease`.
+    """
     v = Version.parse(version)
     for part in range_text.split("||"):
         part = _OP_SPACE_RE.sub(lambda m: m.group(1), part.strip())
@@ -195,6 +222,11 @@ def satisfies(version: str, range_text: str) -> bool:
                 comps += [c for c in _bounds_for_xrange(*hi) if c[0] != ">="] if None in hi else [("<=", Version(*hi))]
         else:
             comps = [c for token in part.split() for c in _comparators(token)]
-        if all(_check(v, op, bound) for op, bound in comps):
-            return True
+        if not all(_check(v, op, bound) for op, bound in comps):
+            continue
+        if v.pre and not include_prerelease:
+            named = [_prerelease_version(t) for t in _set_versions(part)]
+            if not any(n and (n.major, n.minor, n.patch) == (v.major, v.minor, v.patch) for n in named):
+                continue
+        return True
     return False

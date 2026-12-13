@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .actions import Candidate, candidates
 from .lockfile import LockfileError, parse_lockfile
+from .peers import PeerCheck, PeerData, peer_check
 from .policy.base import DecisionContext, Policy
 from .reachability import Reachability
 from .sandbox import RunResult, remove_copy
@@ -23,6 +24,7 @@ class DecisionRecord:
     chosen: Candidate | None = None
     scores: dict[str, float] | None = None
     note: str = ""
+    peers: PeerCheck | None = None  # predicted npm peer-dependency conflicts
 
 
 @dataclass
@@ -37,8 +39,16 @@ class FixResult:
     baseline: RunResult | None = None  # the repository's own tests before any change
 
 
-def decision_contexts(scan: ScanResult, reach: dict[str, Reachability]) -> list[DecisionContext]:
-    return [DecisionContext(f, reach[f.dep.name], candidates(f, reach[f.dep.name])) for f in scan.findings]
+def decision_contexts(scan: ScanResult, reach: dict[str, Reachability], peer_data: PeerData | None = None,
+                      repo: Path | None = None) -> list[DecisionContext]:
+    """One context per vulnerable direct dependency. With `peer_data` and `repo`, peer conflicts are predicted."""
+    tree = {d.lock_path: d for d in parse_lockfile(repo)} if peer_data is not None and repo is not None else None
+    out = []
+    for f in scan.findings:
+        cands = candidates(f, reach[f.dep.name])
+        peers = peer_check(tree, peer_data, f.dep, cands) if tree is not None else None
+        out.append(DecisionContext(f, reach[f.dep.name], cands, peers))
+    return out
 
 
 def _decide(repo: Path, ctx: DecisionContext, policy: Policy, sandbox, budget: int) -> DecisionRecord:
@@ -47,7 +57,7 @@ def _decide(repo: Path, ctx: DecisionContext, policy: Policy, sandbox, budget: i
         return DecisionRecord(f.dep.name, f, [], note="no fix available")
     order = policy.rank(ctx, ctx.valid)
     scores = policy.scores(ctx, ctx.valid) if hasattr(policy, "scores") else None
-    record = DecisionRecord(f.dep.name, f, order, scores=scores)
+    record = DecisionRecord(f.dep.name, f, order, scores=scores, peers=ctx.peers)
     runs = 0
     removal_failed = False
     for action in order:
@@ -93,9 +103,10 @@ def _vuln_removed(patch_dir: Path, records: list[DecisionRecord]) -> dict[str, b
 
 
 def run_fix(
-    repo: Path, scan: ScanResult, reach: dict[str, Reachability], policy: Policy, sandbox, budget: int = 3
+    repo: Path, scan: ScanResult, reach: dict[str, Reachability], policy: Policy, sandbox, budget: int = 3,
+    peer_data: PeerData | None = None,
 ) -> FixResult:
-    contexts = decision_contexts(scan, reach)
+    contexts = decision_contexts(scan, reach, peer_data, repo)
     baseline = None
     if contexts:
         baseline, copy = sandbox.verify(repo, None)

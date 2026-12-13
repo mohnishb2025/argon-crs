@@ -32,9 +32,25 @@ def named(x):
 
 
 def test_feature_names_and_shape():
-    assert len(FEATURE_NAMES) == 15
+    assert len(FEATURE_NAMES) == 17
     x = features(ctx(), "bump_min_same_major")
-    assert x.shape == (15,) and x.dtype == np.float64
+    assert x.shape == (17,) and x.dtype == np.float64
+
+
+def test_peer_features():
+    import dataclasses
+
+    from argon_crs.peers import PeerCheck, PeerConflict
+
+    c = ctx()
+    x = named(features(c, "bump_latest"))
+    assert x["target_peer_conflict"] == 0.0 and x["tree_peer_conflict"] == 0.0
+    conflict = PeerConflict("x@1.0.0", "p", "^1.0.0", "2.0.0")
+    c = dataclasses.replace(c, peers=PeerCheck(existing=(conflict,), by_action=(("bump_latest", (conflict,)),)))
+    assert named(features(c, "bump_latest"))["target_peer_conflict"] == 1.0
+    assert named(features(c, "bump_min_same_major"))["target_peer_conflict"] == 0.0
+    assert named(features(c, "bump_min_same_major"))["tree_peer_conflict"] == 1.0
+    assert named(features(c, "suppress"))["tree_peer_conflict"] == 0.0  # suppress changes nothing
 
 
 def test_context_features():

@@ -82,3 +82,26 @@ def test_distance():
     assert semver_distance("4.17.15", "4.17.21") == "patch"
     assert semver_distance("1.0.0", "1.0.0") == "none"
     assert semver_distance("0.0.3", "0.0.4") == "major"
+
+
+@pytest.mark.parametrize("version, rng, expected", [
+    # npm: a prerelease matches only a range that names the same major.minor.patch with a prerelease
+    ("2.8.0-dev.20180224", ">=2.0.0 || >=2.0.0-dev || >=2.3.0-dev", False),
+    ("2.3.0-dev.5", ">=2.3.0-dev", True),
+    ("1.2.3-beta.2", "^1.2.3-beta.1", True),
+    ("1.2.3-alpha", "^1.2.3-beta.1", False),
+    ("1.2.4-beta", "^1.2.3", False),
+    ("1.2.3-beta.1", "1.2.3-beta.1", True),
+    ("2.0.0", ">=2.0.0-dev", True),
+    ("1.9.9", "<2.0.0-0", True),
+])
+def test_satisfies_prereleases_like_npm(version, rng, expected):
+    from argon_crs.semver import satisfies
+
+    assert satisfies(version, rng) is expected
+
+
+def test_satisfies_can_include_prereleases():
+    from argon_crs.semver import satisfies
+
+    assert satisfies("1.2.4-beta", "^1.2.3", include_prerelease=True)

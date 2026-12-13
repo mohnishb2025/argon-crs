@@ -6,6 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from .actions import Candidate
+from .peers import PeerCheck, describe_conflict
 from .pipeline import DecisionRecord, FixResult
 from .reachability import Reachability, describe_reachability, reachability_to_json
 from .sandbox import RunResult
@@ -45,6 +46,7 @@ def _decision_section(d: DecisionRecord, r: Reachability, removed: bool | None) 
     lines.append(f"Policy order: {', '.join(d.policy_order)}")
     if d.scores:
         lines.append("Policy scores: " + ", ".join(f"{a} {s:.3f}" for a, s in d.scores.items()))
+    lines += _peer_lines(d.peers)
     lines += ["", "| Try | Action | Change | Result | Seconds |", "| --- | --- | --- | --- | --- |"]
     for n, (c, res) in enumerate(d.tried, 1):
         result = res.status if res else "not run (no change to test)"
@@ -60,6 +62,24 @@ def _decision_section(d: DecisionRecord, r: Reachability, removed: bool | None) 
         lines.append(f"Outcome: kept `{d.chosen.action}`.{extra}")
     lines.append("")
     return lines
+
+
+def _peer_lines(peers: PeerCheck | None) -> list[str]:
+    if peers is None or not (peers.existing or peers.by_action):
+        return []
+    lines = ["", "npm peer-dependency check (predicted from the lockfile, not run):"]
+    for c in peers.existing:
+        lines.append(f"- already in the tree: {describe_conflict(c)}. npm is expected to refuse any change to package.json.")
+    for action, conflicts in peers.by_action:
+        lines.append(f"- `{action}`: " + "; ".join(describe_conflict(c) for c in conflicts))
+    return lines
+
+
+def _peers_json(peers: PeerCheck | None) -> dict | None:
+    if peers is None:
+        return None
+    return {"existing": [describe_conflict(c) for c in peers.existing],
+            "by_action": {a: [describe_conflict(c) for c in cs] for a, cs in peers.by_action}}
 
 
 def _run_lines(res: RunResult) -> list[str]:
@@ -137,6 +157,7 @@ def to_json(scan: ScanResult, reach: dict[str, Reachability], fix: FixResult) ->
                 "tried": [{"candidate": _candidate_json(c), "result": _run_json(r)} for c, r in d.tried],
                 "chosen": _candidate_json(d.chosen),
                 "note": d.note,
+                "peer_conflicts": _peers_json(d.peers),
                 "vuln_removed": fix.vuln_removed.get(d.package),
             }
             for d in fix.decisions

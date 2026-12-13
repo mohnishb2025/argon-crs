@@ -15,10 +15,15 @@ from datetime import datetime, timezone
 import numpy as np
 
 from .env import Decision, RemediationEnv, RewardConfig
-from .policy.baselines import AlwaysPolicy, RandomPolicy, RulePolicy
+from .policy.baselines import AlwaysPolicy, PeerAware, RandomPolicy, RulePolicy
 from .policy.linucb import LinUCB
 
-POLICY_NAMES = ("random", "always:bump_min_fix", "always:bump_latest", "rule", "linucb", "oracle")
+POLICY_NAMES = ("random", "always:bump_min_fix", "always:bump_latest", "rule", "rule+peers", "linucb", "oracle")
+# Real-world evaluation adds "linucb+real": trained on the corpus plus the other real repositories.
+REAL_POLICY_NAMES = (*POLICY_NAMES[:-1], "linucb+real", "oracle")
+COMPARE = (("linucb", "rule"), ("linucb", "rule+peers"), ("linucb", "always:bump_min_fix"),
+           ("linucb", "always:bump_latest"))
+REAL_COMPARE = (*COMPARE, ("linucb+real", "rule"), ("linucb+real", "rule+peers"), ("linucb+real", "linucb"))
 METRICS = ("reward", "fixed_first", "broke_tests", "suppressed", "unsafe_suppress", "fixed_within_budget", "runs")
 METRIC_LABELS = {
     "reward": "Mean reward",
@@ -134,19 +139,47 @@ def _orders(env: RemediationEnv, name: str, decisions: list[Decision], train: li
             alpha: float, epochs: int, train_env: RemediationEnv | None = None) -> list[list[str]]:
     if name == "oracle":
         return [sorted(d.ctx.valid, key=lambda a: (-env.reward(d, a), d.ctx.valid.index(a))) for d in decisions]
+    if name == "linucb+real":
+        return _leave_one_repo_out(env, decisions, train, seed, alpha, epochs, train_env or env)
     if name == "linucb":
         policy = train_linucb(train_env or env, train, alpha, seed, epochs).greedy()
     elif name == "random":
         policy = RandomPolicy(seed)
     elif name == "rule":
         policy = RulePolicy()
+    elif name == "rule+peers":
+        policy = PeerAware(RulePolicy())
     else:
         policy = AlwaysPolicy(name.split(":", 1)[1])
     return [policy.rank(d.ctx, d.ctx.valid) for d in decisions]
 
 
+def merge_envs(a: RemediationEnv, b: RemediationEnv) -> RemediationEnv:
+    """One env holding both envs' decisions and outcomes (repository names must not clash)."""
+    clash = {k[0] for k in a.contexts} & {k[0] for k in b.contexts}
+    if clash:
+        raise ValueError(f"repositories in both envs: {sorted(clash)[:3]}")
+    return RemediationEnv({**a.contexts, **b.contexts}, {**a.outcomes, **b.outcomes}, {**a.splits, **b.splits}, a.cfg)
+
+
+def _leave_one_repo_out(env: RemediationEnv, decisions: list[Decision], train: list[Decision], seed: int,
+                        alpha: float, epochs: int, train_env: RemediationEnv) -> list[list[str]]:
+    """For each repository: LinUCB trained on `train` plus every complete decision of `env` in other repositories."""
+    pool = {(d.repo, d.package): d for split in env.splits for d in env.decisions(split)}
+    merged = merge_envs(train_env, env) if train_env is not env else env
+    policies: dict[str, object] = {}
+    out = []
+    for d in decisions:
+        if d.repo not in policies:
+            others = [x for key, x in sorted(pool.items()) if x.repo != d.repo]
+            policies[d.repo] = train_linucb(merged, [*train, *others], alpha, seed, epochs).greedy()
+        out.append(policies[d.repo].rank(d.ctx, d.ctx.valid))
+    return out
+
+
 def evaluate(env: RemediationEnv, split: str, seeds: int = 20, alpha: float | None = None, train_split: str = "train",
-             budget: int = 3, epochs: int = 5, train_env: RemediationEnv | None = None) -> dict:
+             budget: int = 3, epochs: int = 5, train_env: RemediationEnv | None = None,
+             policies: tuple[str, ...] = POLICY_NAMES, compare: tuple[tuple[str, str], ...] | None = None) -> dict:
     """Evaluate on `split` of `env`; LinUCB is trained on `train_split` of `train_env` (default: the same env)."""
     source = train_env or env
     decisions = env.decisions(split)
@@ -154,8 +187,8 @@ def evaluate(env: RemediationEnv, split: str, seeds: int = 20, alpha: float | No
     alpha = select_alpha(source, train) if alpha is None else alpha
     per_policy: dict[str, dict[str, np.ndarray]] = {}
     seed_means: dict[str, list[float]] = {}
-    for name in POLICY_NAMES:
-        seeded = name in ("random", "linucb")
+    for name in policies:
+        seeded = name in ("random", "linucb", "linucb+real")
         runs = []
         for seed in range(seeds if seeded else 1):
             orders = _orders(env, name, decisions, train, seed, alpha, epochs, source)
@@ -169,9 +202,10 @@ def evaluate(env: RemediationEnv, split: str, seeds: int = 20, alpha: float | No
                for m, v in metrics.items()}
         for name, metrics in per_policy.items()
     }
+    pairs = compare if compare is not None else tuple(c for c in REAL_COMPARE if c[0] in policies and c[1] in policies)
     verdicts = {
-        f"linucb vs {base}": paired_verdict(per_policy["linucb"]["reward"], per_policy[base]["reward"], groups=groups)
-        for base in ("rule", "always:bump_min_fix", "always:bump_latest")
+        f"{a} vs {b}": paired_verdict(per_policy[a]["reward"], per_policy[b]["reward"], groups=groups)
+        for a, b in pairs
     }
     return {
         "split": split,
@@ -185,7 +219,7 @@ def evaluate(env: RemediationEnv, split: str, seeds: int = 20, alpha: float | No
         "budget": budget,
         "policies": summary,
         "verdicts": verdicts,
-        "linucb_seed_reward_std": float(np.std(seed_means["linucb"])),
+        "linucb_seed_reward_std": float(np.std(seed_means["linucb"])) if "linucb" in seed_means else float("nan"),
     }
 
 
@@ -233,7 +267,8 @@ def run_realworld_evaluation(real_env: RemediationEnv, train_env: RemediationEnv
         "reward_config": dataclasses.asdict(real_env.cfg),
         "train_decisions": len(train_env.decisions("train")),
         "alpha": alpha,
-        "splits": {split: evaluate(real_env, split, seeds=seeds, alpha=alpha, train_env=train_env)
+        "splits": {split: evaluate(real_env, split, seeds=seeds, alpha=alpha, train_env=train_env,
+                                   policies=REAL_POLICY_NAMES)
                    for split in real_env.splits},
     }
     results.update(extra or {})
@@ -290,7 +325,7 @@ def render_evaluation_md(results: dict, title: str = "Evaluation", command: str 
             "| Policy | " + " | ".join(METRIC_LABELS[m].format(budget=res.get("budget", 3)) for m in METRICS) + " |",
             "| --- " * (len(METRICS) + 1) + "|",
         ]
-        for name in POLICY_NAMES:
+        for name in res["policies"]:
             p = res["policies"][name]
             cells = [_fmt(p[m], pct=m not in ("reward", "runs"))
                      if m in p and (m != "unsafe_suppress" or res.get("ground_truth", True)) else "n/a" for m in METRICS]
@@ -298,10 +333,11 @@ def render_evaluation_md(results: dict, title: str = "Evaluation", command: str 
         lines.append("")
         for label, v in res["verdicts"].items():
             pretty = label.replace("linucb", "LinUCB")
+            first = pretty.split(" vs ", 1)[0]
             lines.append(
                 f"- {pretty}: mean reward difference {v['mean_diff']:+.3f} "
                 f"[{v['ci'][0]:+.3f}, {v['ci'][1]:+.3f}]: **{v['verdict']}**."
-                + (f" Averaged over seeds, LinUCB's first choice scored higher on {_n(v['wins'], 'decision')} and lower on {v['losses']}."
+                + (f" Averaged over seeds, {first}'s first choice scored higher on {_n(v['wins'], 'decision')} and lower on {v['losses']}."
                    if "wins" in v else "")
             )
         lines.append(f"- LinUCB mean reward varies by {res['linucb_seed_reward_std']:.3f} (std) across seeds.")

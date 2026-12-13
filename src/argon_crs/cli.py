@@ -94,7 +94,8 @@ def _cmd_fix(args: argparse.Namespace) -> int:
     result = scan(args.path, advisories, registry, kev)
     reach = analyze(args.path, result.findings, load_symbols(args.symbols))
     policy = parse_policy(args.policy)
-    fix = run_fix(args.path, result, reach, policy, sandbox, budget=args.budget)
+    peer_data = load_peer_data(args.snapshot_dir, args.cache_dir, args.path, result.findings)
+    fix = run_fix(args.path, result, reach, policy, sandbox, budget=args.budget, peer_data=peer_data)
     out: Path = args.out
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.md").write_text(render_markdown(result, reach, fix), encoding="utf-8")
@@ -146,6 +147,24 @@ def _cmd_corpus_snapshot(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_corpus_peers(args: argparse.Namespace) -> int:
+    from .corpus.snapshot import build_peer_snapshot
+
+    unknown = build_peer_snapshot(args.corpus, args.snapshot_dir, UrllibTransport(), args.cache_dir)
+    print(f"peers.json written to {args.snapshot_dir} ({unknown} versions could not be fetched)")
+    return 0
+
+
+def load_peer_data(snapshot_dir: Path | None, cache_dir: Path, repo: Path, findings) -> "PeerData | None":
+    """Snapshot mode: peers.json if the snapshot has one. Live mode: ask the npm registry (cached)."""
+    from .peers import PeerData, fetch_peer_data, peer_keys
+
+    if snapshot_dir is not None:
+        path = snapshot_dir / "peers.json"
+        return PeerData.load(path) if path.exists() else None
+    return PeerData(fetch_peer_data(peer_keys(repo, findings), UrllibTransport(), cache_dir))
+
+
 def _cmd_corpus_eval_reach(args: argparse.Namespace) -> int:
     from .corpus.reach_eval import evaluate_reachability
 
@@ -187,6 +206,11 @@ def _add_corpus_parser(sub) -> None:
     snap.add_argument("--out", type=Path, required=True)
     snap.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
     snap.set_defaults(func=_cmd_corpus_snapshot)
+    peers = csub.add_parser("peers", help="add peers.json (npm peerDependencies) to an existing snapshot")
+    peers.add_argument("--corpus", type=Path, default=Path("corpus"))
+    peers.add_argument("--snapshot-dir", type=Path, required=True)
+    peers.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)
+    peers.set_defaults(func=_cmd_corpus_peers)
     reach = csub.add_parser("eval-reach", help="reachability precision and recall against corpus ground truth")
     reach.add_argument("--corpus", type=Path, default=Path("corpus"))
     reach.add_argument("--snapshot-dir", type=Path, required=True)
@@ -283,7 +307,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_fix = sub.add_parser("fix", help="test candidate fixes in the sandbox and write a verified patch")
     p_fix.add_argument("path", type=Path)
     p_fix.add_argument("--out", type=Path, required=True, help="folder for report.md, result.json and the patch")
-    p_fix.add_argument("--policy", default="rule", help="rule | random[:seed] | always:<action> | linucb:<model.json>")
+    p_fix.add_argument("--policy", default="rule+peers",
+                       help="rule+peers | rule | random[:seed] | always:<action> | linucb:<model.json>")
     p_fix.add_argument("--budget", type=int, default=3, help="sandbox test runs per dependency")
     p_fix.add_argument("--snapshot-dir", type=Path, default=None)
     p_fix.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE)

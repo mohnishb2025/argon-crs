@@ -29,8 +29,16 @@ def test_build_snapshot_covers_every_lockfile_package(tmp_path, fixtures_dir):
     for name in ("js-yaml", "lodash"):
         routes[("GET", REGISTRY_URL + name)] = json.loads((fixtures_dir / "npm" / f"{name}.json").read_text(encoding="utf-8"))
 
+    routes[("GET", REGISTRY_URL + "js-yaml/3.13.0")] = {"name": "js-yaml", "peerDependencies": {"x": "^1"}}
     out = tmp_path / "snap"
     build_snapshot(tmp_path / "corpus", out, FakeTransport(routes))
+
+    from argon_crs.peers import PeerData
+
+    peers = PeerData.load(out / "peers.json")
+    assert peers("js-yaml", "3.13.0")["peerDependencies"] == {"x": "^1"}
+    assert "lodash@4.18.1" in peers.table  # a candidate target version is covered too
+    assert peers("lodash", "4.18.1") is None  # not served here: unknown, not "no peers"
 
     advisories = SnapshotSource(out / "osv.json").advisories_for(deps)
     assert "GHSA-8j8c-7jfh-h6hx" in [a.id for a in advisories[("js-yaml", "3.13.0")]]

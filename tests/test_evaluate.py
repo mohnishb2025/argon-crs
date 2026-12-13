@@ -153,11 +153,13 @@ def test_evaluate_can_train_on_one_env_and_test_on_another():
 
 
 def real_env(n=10):
-    real = make_env(n)
-    real.splits = {"realworld": [f"repo-{i:03d}" for i in range(n)], "realworld_tests": [f"repo-{i:03d}" for i in range(n // 2)]}
-    for d in list(real.contexts.values()):
-        real.contexts[(d.repo, d.package)] = type(d)(d.repo, d.ctx, {"reachable": None})
-    return real
+    """Like make_env, but repositories are named real-NNN and reachability truth is unknown."""
+    base = make_env(n)
+    rename = lambda repo: repo.replace("repo-", "real-")  # noqa: E731
+    contexts = {(rename(r), p): type(d)(rename(r), d.ctx, {"reachable": None}) for (r, p), d in base.contexts.items()}
+    outcomes = {(rename(r), p, a): v for (r, p, a), v in base.outcomes.items()}
+    names = [f"real-{i:03d}" for i in range(n)]
+    return RemediationEnv(contexts, outcomes, {"realworld": names, "realworld_tests": names[: n // 2]}, RewardConfig())
 
 
 def test_unsafe_suppress_is_not_reported_without_ground_truth():
@@ -218,3 +220,34 @@ def test_paired_verdict_counts_wins_and_losses():
     res = evaluate(make_env(), "heldout_repo", seeds=1, alpha=1.0)
     md = render_evaluation_md({"splits": {"heldout_repo": res}})
     assert "Averaged over seeds, LinUCB's first choice scored higher on" in md
+
+
+def test_rule_with_peers_is_a_baseline_row():
+    res = evaluate(make_env(), "heldout_repo", seeds=1, alpha=1.0)
+    assert "rule+peers" in res["policies"] and "linucb vs rule+peers" in res["verdicts"]
+    assert "| rule+peers |" in render_evaluation_md({"splits": {"heldout_repo": res}})
+
+
+def test_linucb_trained_with_other_real_repos_learns_peer_signal():
+    from dataclasses import replace
+
+    from argon_crs.peers import PeerCheck, PeerConflict
+
+    train_env = make_env(30)
+    train_env.splits = {"train": [f"repo-{i:03d}" for i in range(30)]}
+    # real repositories: no ESM flag, so the synthetic lesson says "major upgrade passes"; here a peer
+    # conflict makes npm refuse the major upgrade and the minor one passes
+    real = real_env(12)
+    conflict = PeerConflict("host@1.0.0", "p", "^1.0.0", "2.0.0")
+    for key, d in list(real.contexts.items()):
+        ctx2 = replace(d.ctx, finding=d.ctx.finding, peers=PeerCheck(by_action=(("bump_latest", (conflict,)),)))
+        ctx2 = replace(ctx2, candidates=ctx(level="vulnerable_call").candidates)
+        real.contexts[key] = replace(d, ctx=ctx2)
+        real.outcomes[(d.repo, "p", "bump_latest")] = row(action="bump_latest", distance="major", lock_changed=0,
+                                                          status="install_failed")
+        real.outcomes[(d.repo, "p", "bump_min_same_major")] = row(status="ok")
+    res = evaluate(real, "realworld", seeds=3, alpha=0.3, train_env=train_env,
+                   policies=("rule", "rule+peers", "linucb", "linucb+real", "oracle"))
+    p = res["policies"]
+    assert p["linucb+real"]["reward"]["mean"] > p["linucb"]["reward"]["mean"] + 0.5
+    assert "linucb+real vs rule+peers" in res["verdicts"]

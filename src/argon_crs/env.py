@@ -118,7 +118,8 @@ class RemediationEnv:
 def _cached_contexts(corpus_dir: Path, snapshot_dir: Path, symbols: dict, cache_dir: Path | None,
                      excluded: set[str]) -> dict[tuple[str, str], DecisionContext]:
     h = hashlib.sha256()
-    for path in (corpus_dir / "truth.jsonl", snapshot_dir / "osv.json", snapshot_dir / "npm.json"):
+    for path in (corpus_dir / "truth.jsonl", snapshot_dir / "osv.json", snapshot_dir / "npm.json",
+                 snapshot_dir / "peers.json"):
         if path.exists():
             h.update(path.read_bytes())
     h.update(str(corpus_dir.resolve()).encode())

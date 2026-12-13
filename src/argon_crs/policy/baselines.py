@@ -50,3 +50,20 @@ class RulePolicy:
 
     def update(self, ctx: DecisionContext, action: str, reward: float) -> None:
         pass
+
+
+class PeerAware:
+    """Another policy's order, with candidates npm is expected to refuse (peer conflicts) moved last."""
+
+    def __init__(self, base) -> None:
+        self.base = base
+        self.name = f"{base.name}+peers"
+
+    def rank(self, ctx: DecisionContext, valid: list[str]) -> list[str]:
+        order = self.base.rank(ctx, valid)
+        if ctx.peers is None:
+            return order
+        return sorted(order, key=lambda a: ctx.peers.blocked(ctx.candidate(a)))
+
+    def update(self, ctx: DecisionContext, action: str, reward: float) -> None:
+        self.base.update(ctx, action, reward)
