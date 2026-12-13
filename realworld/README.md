@@ -61,7 +61,7 @@ Thanks to the authors of these projects. Nothing was reported to or changed in a
 - `results/realworld/outcomes.jsonl`: every measured run, with repository names replaced by ids and test output removed.
 - `results/realworld/repos.json`: per id, what its `npm test` checks (`tests`, `lint` or `none`) and whether it was used.
 - `results/realworld/eval.json`, `docs/realworld.md`: the evaluation (`argon eval-real`).
-- `data/snapshots/realworld-2026-12-10/`: the OSV, npm registry and CISA KEV data used, so the run can be repeated.
+- `data/snapshots/realworld-2026-12-10/`: the OSV, npm registry, CISA KEV and peer-dependency (`peers.json`, added 2026-12-12) data used, so the run can be repeated.
 
 ## Limits
 

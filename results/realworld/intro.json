@@ -8,5 +8,10 @@
   "- `realworld`: every repository whose unchanged tests passed during measurement.",
   "- `realworld_tests`: only those whose `npm test` runs a test runner. In the others it only runs a linter or prints a message, so a pass there means the fix installs, not that behaviour is preserved.",
   "",
-  "Even in `realworld_tests`, a pass means the repository's own tests still pass. They may not exercise the upgraded package."
+  "Even in `realworld_tests`, a pass means the repository's own tests still pass. They may not exercise the upgraded package.",
+  "",
+  "Policies beyond the synthetic evaluation:",
+  "",
+  "- `rule+peers`: the hand-written rule, with candidates that npm is predicted to refuse (a peer-dependency conflict, `src/argon_crs/peers.py`) tried last.",
+  "- `linucb+real`: LinUCB trained on the corpus plus the other real repositories, holding out one repository at a time. The corpus has no install failures, so only real data can teach the peer-conflict features."
 ]

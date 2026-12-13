@@ -173,6 +173,10 @@ docs/            design.md  evaluation.md
 1. Docker: the user installs Docker Desktop. No non-container runner is built. Tests that need Docker skip until it is running.
 2. Old hackathon files: removed from the tree as in section 10, after the modified `crs-agent-backend/rl-memory.json` is copied to a backup outside the repository. The untracked demo video is not touched.
 
+## Peer-dependency check (2026-12-12)
+
+On real repositories 25 of 30 failed upgrades failed at install with npm `ERESOLVE`, and the corpus had none. `src/argon_crs/peers.py` predicts these from the lockfile and each version's `peerDependencies` (fetched from the registry per version and frozen in `peers.json`). It feeds two policy features, a baseline (`rule+peers`, also the CLI default) and the report. Candidates it flags are tried last, not skipped, so a wrong prediction costs a run, not a fix. Because the corpus cannot teach these features, the real-world evaluation also trains LinUCB on the corpus plus the other real repositories, one held out at a time. A `legacy-peer-deps` retry for trees that already conflict was considered and not built: it changes how npm resolves the whole tree (peers are no longer installed or checked), so the tested lockfile would differ from what the project's own npm settings produce in more than the one package. The report names the conflict instead.
+
 ## Left for later
 
 Transitive fixes through `overrides`; code-changing fixes; other ecosystems; a genuinely multi-step formulation (for example, choosing the next action after seeing a test failure).

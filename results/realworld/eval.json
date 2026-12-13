@@ -1,5 +1,5 @@
 {
-  "created": "2026-12-11T07:05:55+00:00",
+  "created": "2026-12-13T02:57:10+00:00",
   "reward_config": {
     "fail": -1.0,
     "fixed": 1.0,
@@ -231,6 +231,57 @@
             ]
           }
         },
+        "rule+peers": {
+          "reward": {
+            "mean": 0.23068181818181824,
+            "ci": [
+              -0.3302377435064934,
+              0.7545969172297299
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.6363636363636364,
+            "ci": [
+              0.3454388714733543,
+              0.9333333333333333
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.29545454545454547,
+            "ci": [
+              0.0,
+              0.6140350877192983
+            ]
+          },
+          "suppressed": {
+            "mean": 0.06818181818181818,
+            "ci": [
+              0.0,
+              0.15151515151515152
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.6363636363636364,
+            "ci": [
+              0.3454388714733543,
+              0.9333333333333333
+            ]
+          },
+          "runs": {
+            "mean": 1.1818181818181819,
+            "ci": [
+              0.8928571428571429,
+              1.4736842105263157
+            ]
+          }
+        },
         "linucb": {
           "reward": {
             "mean": 0.29136363636363644,
@@ -279,6 +330,57 @@
             "ci": [
               1.0,
               1.5087719298245614
+            ]
+          }
+        },
+        "linucb+real": {
+          "reward": {
+            "mean": 0.2740795454545455,
+            "ci": [
+              -0.3026445780399273,
+              0.7886185348837209
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.6943181818181818,
+            "ci": [
+              0.3815222323049003,
+              0.9772727272727273
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.30568181818181817,
+            "ci": [
+              0.022727272727272728,
+              0.6184777676950995
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.7045454545454546,
+            "ci": [
+              0.38596491228070173,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.2602272727272728,
+            "ci": [
+              1.0227272727272727,
+              1.513901836158192
             ]
           }
         },
@@ -345,6 +447,16 @@
           "wins": 3,
           "losses": 0
         },
+        "linucb vs rule+peers": {
+          "mean_diff": 0.06068181818181818,
+          "ci": [
+            0.0,
+            0.13484848484848486
+          ],
+          "verdict": "no clear difference",
+          "wins": 3,
+          "losses": 0
+        },
         "linucb vs always:bump_min_fix": {
           "mean_diff": 0.013636363636363636,
           "ci": [
@@ -364,6 +476,36 @@
           "verdict": "better",
           "wins": 18,
           "losses": 0
+        },
+        "linucb+real vs rule": {
+          "mean_diff": 0.043397727272727275,
+          "ci": [
+            0.0,
+            0.09888888888888889
+          ],
+          "verdict": "no clear difference",
+          "wins": 3,
+          "losses": 1
+        },
+        "linucb+real vs rule+peers": {
+          "mean_diff": 0.043397727272727275,
+          "ci": [
+            0.0,
+            0.09888888888888889
+          ],
+          "verdict": "no clear difference",
+          "wins": 3,
+          "losses": 1
+        },
+        "linucb+real vs linucb": {
+          "mean_diff": -0.01728409090909091,
+          "ci": [
+            -0.06763840909090901,
+            0.0
+          ],
+          "verdict": "no clear difference",
+          "wins": 0,
+          "losses": 1
         }
       },
       "linucb_seed_reward_std": 5.551115123125783e-17
@@ -583,6 +725,57 @@
             ]
           }
         },
+        "rule+peers": {
+          "reward": {
+            "mean": 0.7286956521739131,
+            "ci": [
+              0.6125881211180124,
+              0.8571428571428573
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.9130434782608695,
+            "ci": [
+              0.8,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.043478260869565216,
+            "ci": [
+              0.0,
+              0.11764705882352941
+            ]
+          },
+          "suppressed": {
+            "mean": 0.043478260869565216,
+            "ci": [
+              0.0,
+              0.16666666666666666
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9130434782608695,
+            "ci": [
+              0.8,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.0,
+            "ci": [
+              0.85,
+              1.1111111111111112
+            ]
+          }
+        },
         "linucb": {
           "reward": {
             "mean": 0.7673913043478262,
@@ -631,6 +824,57 @@
             "ci": [
               1.0,
               1.1176470588235294
+            ]
+          }
+        },
+        "linucb+real": {
+          "reward": {
+            "mean": 0.7343260869565218,
+            "ci": [
+              0.6275588235294118,
+              0.8571428571428573
+            ]
+          },
+          "fixed_first": {
+            "mean": 0.9369565217391305,
+            "ci": [
+              0.8607142857142858,
+              1.0
+            ]
+          },
+          "broke_tests": {
+            "mean": 0.06304347826086956,
+            "ci": [
+              0.0,
+              0.1392857142857143
+            ]
+          },
+          "suppressed": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "unsafe_suppress": {
+            "mean": 0.0,
+            "ci": [
+              0.0,
+              0.0
+            ]
+          },
+          "fixed_within_budget": {
+            "mean": 0.9565217391304348,
+            "ci": [
+              0.8823529411764706,
+              1.0
+            ]
+          },
+          "runs": {
+            "mean": 1.0630434782608695,
+            "ci": [
+              1.0,
+              1.1392857142857142
             ]
           }
         },
@@ -697,6 +941,16 @@
           "wins": 1,
           "losses": 0
         },
+        "linucb vs rule+peers": {
+          "mean_diff": 0.03869565217391304,
+          "ci": [
+            0.0,
+            0.14833333333333332
+          ],
+          "verdict": "no clear difference",
+          "wins": 1,
+          "losses": 0
+        },
         "linucb vs always:bump_min_fix": {
           "mean_diff": 0.013043478260869565,
           "ci": [
@@ -716,6 +970,36 @@
           "verdict": "better",
           "wins": 14,
           "losses": 0
+        },
+        "linucb+real vs rule": {
+          "mean_diff": 0.0056304347826086985,
+          "ci": [
+            0.0,
+            0.021583333333333343
+          ],
+          "verdict": "no clear difference",
+          "wins": 1,
+          "losses": 1
+        },
+        "linucb+real vs rule+peers": {
+          "mean_diff": 0.0056304347826086985,
+          "ci": [
+            0.0,
+            0.021583333333333343
+          ],
+          "verdict": "no clear difference",
+          "wins": 1,
+          "losses": 1
+        },
+        "linucb+real vs linucb": {
+          "mean_diff": -0.033065217391304344,
+          "ci": [
+            -0.12675,
+            0.0
+          ],
+          "verdict": "no clear difference",
+          "wins": 0,
+          "losses": 1
         }
       },
       "linucb_seed_reward_std": 1.1102230246251565e-16
@@ -731,6 +1015,11 @@
     "- `realworld`: every repository whose unchanged tests passed during measurement.",
     "- `realworld_tests`: only those whose `npm test` runs a test runner. In the others it only runs a linter or prints a message, so a pass there means the fix installs, not that behaviour is preserved.",
     "",
-    "Even in `realworld_tests`, a pass means the repository's own tests still pass. They may not exercise the upgraded package."
+    "Even in `realworld_tests`, a pass means the repository's own tests still pass. They may not exercise the upgraded package.",
+    "",
+    "Policies beyond the synthetic evaluation:",
+    "",
+    "- `rule+peers`: the hand-written rule, with candidates that npm is predicted to refuse (a peer-dependency conflict, `src/argon_crs/peers.py`) tried last.",
+    "- `linucb+real`: LinUCB trained on the corpus plus the other real repositories, holding out one repository at a time. The corpus has no install failures, so only real data can teach the peer-conflict features."
   ]
 }
