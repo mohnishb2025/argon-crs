@@ -1,0 +1,14 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "minimatch"
+version = "3.0.4"
+curated = true
+esm_named = false
+vulnerable_fns = ["default", "braceExpand", "makeRe", "filter", "match", "Minimatch"]
+
+[uses.vulnerable]
+calls = ["default"]
+body = '''return {call:default}(input, '*.js');'''
+test = '''
+assert.equal(run('a.js'), true);
+assert.equal(run('a.ts'), false);'''

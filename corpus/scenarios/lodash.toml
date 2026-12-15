@@ -1,0 +1,17 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "lodash"
+version = "4.17.15"
+curated = true
+esm_named = false
+vulnerable_fns = ["toNumber", "trim", "trimEnd", "template", "pick", "set", "setWith", "update", "updateWith", "zipObjectDeep", "unset", "omit", "pullAt"]
+
+[uses.vulnerable]
+calls = ["template"]
+body = '''return {call:template}('Hello <%= name %>!')(input);'''
+test = '''assert.equal(run({ name: 'Ada' }), 'Hello Ada!');'''
+
+[uses.safe]
+calls = ["chunk"]
+body = '''return {call:chunk}(input, 2);'''
+test = '''assert.deepEqual(run([1, 2, 3]), [[1, 2], [3]]);'''

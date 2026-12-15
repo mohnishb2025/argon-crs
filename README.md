@@ -1,111 +1,146 @@
-# Argon CRS
+# argon-crs
 
-A hackathon prototype from October 2026. It walks one known-vulnerable dependency through a fixed remediation flow: flag it, check whether the code imports it, apply the upgrade, run the unit tests, and open a pull request. The repository also holds a small benchmark that compares four language models on JavaScript security questions.
+A command-line agent that finds vulnerable npm dependencies in a Node.js repository and proposes a fix it has tested.
 
-This is a demo, not a general-purpose scanner. Most of the pipeline is hardcoded to the sample service in this repository. The section [What is hardcoded](#what-is-hardcoded) lists exactly what.
+1. It reads `package-lock.json` and looks up every installed package version in [OSV.dev](https://osv.dev). Advisory IDs, severities and fixed versions come from that data.
+2. It parses the repository's JavaScript and TypeScript with `@babel/parser` to find where each vulnerable package is imported, and whether a function named in an advisory is called.
+3. It builds candidate fixes: upgrade to the lowest fixed version in the same major, the lowest fixed version in any major, or the latest version; remove a dependency nothing imports; or suppress an alert whose vulnerable code is not used.
+4. It first runs the repository's own tests unchanged; if they fail, it stops. Otherwise it tests candidates in a locked-down Docker container (install with scripts disabled, then `npm test` with no network) in the order a policy ranks them, and keeps the first one that passes. The default policy is a hand-written rule that tries last any candidate npm is predicted to refuse because of a peer-dependency conflict; `--policy linucb:results/linucb.json` uses the learned policy once `argon eval` has trained it.
+5. It writes a report with the evidence, a verified `package.json` and `package-lock.json`, and a pull-request description. It opens a pull request only when asked, after the combined change passes the tests, and after you type the folder name to confirm.
 
-## What the demo does
+Every decision is made by code. No language model is called.
 
-`crs-agent-backend/agent-server.js` is an Express server. A scan (`POST /api/run-scan`) runs four steps in order, inside one request handler:
+This project was rebuilt in December 2026 from a hackathon prototype (October 2026). The prototype is kept at the local tag `hackathon-2026-10`; its server, dashboard and fixed-reward score table are gone.
 
-1. **Scout.** Reads `package.json` and the `.js` files of the target folder. It reports two advisories, both written into the code:
-   - `js-yaml@3.13.0`: code injection through `yaml.load()` ([GHSA-8j8c-7jfh-h6hx](https://github.com/advisories/GHSA-8j8c-7jfh-h6hx), fixed in 3.13.1)
-   - `lodash@4.17.15`: prototype pollution ([CVE-2020-8203](https://github.com/advisories/GHSA-p6mc-m468-83gw), fixed in 4.17.19)
-2. **Triage.** Searches each source line for `require('js-yaml')`, `yaml.load(` and `require('lodash')`. In the sample service, `js-yaml` is imported and called in `checkout.js`; `lodash` is declared but never imported, so its alert is treated as noise.
-3. **Surgeon.** Rewrites `package.json` to set `js-yaml` to `^4.1.0`. In version 4, `yaml.load()` is safe by default, so `checkout.js` needs no code change.
-4. **Verifier.** Runs `npm install` and `npm test` in the target folder with the patched `package.json`, records whether the tests pass, then restores the original file.
+## Status
 
-After a scan, the server can also:
-
-- open a pull request with the patched `package.json` through the `gh` CLI (`POST /api/create-pr`);
-- ask Gemini or OpenAI for a short written summary of the result, if an API key is set;
-- email a report through Gmail SMTP or FormSubmit (`POST /api/send-report-email`);
-- repeat the scan every 15 minutes while the server is running.
-
-`public-dashboard.html` is served at `/`. It shows the target files, the four steps, the diff, the test output and the score table.
-
-### The score table
-
-Each scan updates a small table in `rl-memory.json`. For every pattern it stores a value `Q` and moves it toward the latest reward:
-
-```text
-Q <- Q + 0.25 * (reward - Q)
-```
-
-The reward is `+1.0` if the tests pass after the upgrade and `-1.0` if they fail, plus `+0.5` when `lodash` is found unimported. This is a running average of fixed rewards. The table never chooses between actions, so it is not a trained policy. The "confidence" figure on the dashboard depends only on how many scans have run.
-
-## What is hardcoded
-
-- **The two advisories.** `npm audit --json` is run, but its output is not used. The scan queries no advisory feed (CISA KEV, GitHub Advisory Database or NVD).
-- **The reachability check.** It is a string match on three patterns, not a parse of the syntax tree.
-- **The patch.** It is always `js-yaml` to `^4.1.0`.
-- **Four extra rows in the score table** about `vercel/next.js`. They come from the one-off scan described below and receive the same fixed rewards on every run.
-
-The four "agents" are four blocks of ordinary code. A language model is used only for the optional summary text.
-
-## Model benchmark
-
-`eval-benchmark.js` and `eval-gemini-argon.js` ask four models six hand-written questions (taint analysis, semver breakage, prototype-chain behaviour and similar) and score each JSON answer against a fixed answer key, 36 checks in total. One run, on 2026-10-26, is recorded in `eval-results.json`:
-
-| Model | Checks passed |
+| Part | State |
 | --- | --- |
-| `gpt-4o-mini` | 19 / 36 |
-| `gemini-3.8-flash` | 32 / 36 |
-| `gemini-4-argon` | 33 / 36 |
-| `gpt-6-astra` | 36 / 36 |
+| Scanner, reachability, candidate actions, report | Working, tested (`argon scan`, `argon fix`) |
+| Docker sandbox | Working on Docker Desktop (Windows, WSL 2): 804 sandbox runs for the corpus, 100 on real open-source repositories, plus the sample service below |
+| Corpus | 150 generated repositories, 278 decisions, frozen advisory snapshot (2026-12-09), measured outcome table |
+| Learned policy and baselines | Trained on the corpus; evaluated on held-out corpus repositories and on 12 real open-source repositories; results below |
 
-Six questions and a single run are too few to rank the models. Read the table as a record of one run.
+## Quick start
 
-## One-off scan of vercel/next.js
+Requirements: Python 3.12+, Node.js 22+, Docker (for `argon fix`).
 
-`scan-turbopack.js` reads dependency manifests from a local checkout of `vercel/next.js` (expected at `../../oss-targets/vercel-turbopack`, not included here) and looks the versions up in the [OSV.dev](https://osv.dev) API. It marks a package as reachable when its name appears in the source tree, when it is a production dependency of `packages/next`, or when it is on a short list of bundled packages.
+```bash
+python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"     # .venv/bin/pip on Linux/macOS
+(cd tools/reach && npm install --ignore-scripts)
 
-The saved output, `turbopack-scan-results.json`, records 523 dependencies checked and 49 with advisories, 13 of them marked reachable. Those labels come from name matching and were not reviewed by hand.
+argon scan path/to/repo --reach          # advisories, fix versions, where each package is used
+argon fix path/to/repo --out results/r   # test candidate fixes in Docker; write report and patch
+```
 
-`patch-and-verify-turbopack.js` writes version bumps for some of them into `turbopack-security-fix.patch`. Nothing was submitted to the upstream project; the only pull request is on a personal fork.
-
-## Repository layout
+`argon scan` on the sample service in this repository (live data, 2026-12-09):
 
 ```text
-acme-checkout-service/        Sample service the demo scans
-  package.json                Pins js-yaml@3.13.0 and lodash@4.17.15 on purpose
-  checkout.js                 Calls yaml.load() on its input
-  test.js                     Two test cases, run by `npm test`
-crs-agent-backend/
-  agent-server.js             Express server: scan, score table, pull requests, email, schedule
-  public-dashboard.html       Dashboard served at /
-  rl-memory.json              Score table and the last 20 scans
-  eval-benchmark.js           Model benchmark (OpenAI models)
-  eval-gemini-argon.js        Model benchmark (Gemini models)
-  eval-results.json           Recorded benchmark run
-  scan-turbopack.js           One-off scan of a vercel/next.js checkout
-  patch-and-verify-turbopack.js
-  turbopack-scan-results.json
-Dockerfile                    Container image for the server
+js-yaml@3.13.0 (direct, prod): 6 advisories, max HIGH
+  ...
+  fix in same major: 3.15.2 | lowest fix: 3.15.2 | latest 5.6.0 (fixes)
+  reachability: vulnerable_call (checkout.js:5 load)
+lodash@4.17.15 (direct, prod): 5 advisories, max HIGH
+  ...
+  fix in same major: 4.18.1 | lowest fix: 4.18.1 | latest 4.18.1 (fixes)
+  reachability: not_imported
 ```
 
-On `main`, `acme-checkout-service/package.json` stays on the vulnerable versions so the demo can be repeated.
+`argon fix acme-checkout-service --out results/acme` with Docker: the tests pass unchanged, `js-yaml` is upgraded to 3.15.2 (tests pass), `lodash` is removed because nothing imports it (tests pass), and both changes together pass. The report and PR text it wrote are in [results/acme](results/acme).
 
-## Run it locally
+## Evaluation
 
-Requires Node.js 20 or later. Pull requests also need the `gh` CLI, signed in.
+Full tables: [docs/evaluation.md](docs/evaluation.md) (generated by `argon eval`, raw numbers in `results/eval.json`). Mean reward of the first action each policy tries, with 95% bootstrap intervals that resample repositories; LinUCB and random are averaged over 20 seeds.
+
+| Policy | Held-out repositories, same packages (66 decisions) | Held-out packages, never seen in training (52 decisions) |
+| --- | --- | --- |
+| random | 0.567 [0.488, 0.637] | 0.609 [0.465, 0.729] |
+| always lowest fixed version | 0.806 [0.693, 0.897] | 0.743 [0.586, 0.877] |
+| always latest | 0.443 [0.266, 0.594] | 0.598 [0.453, 0.721] |
+| hand-written rule | 0.793 [0.678, 0.889] | 0.750 [0.579, 0.889] |
+| hand-written rule + peer check | 0.793 [0.678, 0.889] | 0.750 [0.579, 0.889] |
+| **LinUCB** | **0.935 [0.908, 0.959]** | **0.776 [0.607, 0.921]** |
+| oracle (best action, upper bound) | 0.941 [0.918, 0.963] | 0.788 [0.617, 0.932] |
+
+- On held-out repositories that use the training packages, LinUCB beats the hand-written rule (paired difference +0.141 [+0.064, +0.239]) and comes close to the oracle. Most of the gain comes from two learned patterns: `xml2js` 0.5.0, the lowest fixed version, breaks these repositories' tests while 0.6.2 passes; and upgrading instead of suppressing when the upgrade passes, which this reward values more.
+- On packages it never saw, LinUCB shows **no clear difference** from the hand-written rule (+0.026 [-0.011, +0.079]); its first choice scored higher on 3 decisions and lower on 18, with the wins larger than the losses. It does beat always-lowest-fix (+0.033 [+0.006, +0.063]) and always-latest (+0.178 [+0.139, +0.216]).
+- On held-out repositories, LinUCB still beats the rule when the major-upgrade penalty is 0.1 or 0.5 instead of 0.3.
+- Upgrades broke the tests in 53 of 528 upgrade runs, mostly `bump_latest` onto ESM-only or API-changed majors (`trim-newlines`, `ini`, `marked`, `minimatch`, `dot-prop`, `ansi-regex`).
+- One repository was excluded because its own tests failed before any change: the generator assumed `import { load } from 'js-yaml'` works for js-yaml 3.13.0, and Node cannot see that CommonJS export.
+- Unsafe suppression is 0% for every policy by construction: on this corpus the reachability analysis is perfect and the ground truth uses the same curated function lists, so this metric cannot show suppression mistakes here.
+
+### Real-world check
+
+Full report: [docs/realworld.md](docs/realworld.md) (`argon eval-real`). Which repositories and why: [realworld/README.md](realworld/README.md).
+
+15 open-source repositories were chosen mechanically from GitHub: permissive license (all used are MIT or Apache-2.0), no request not to be used with AI found, a vulnerable direct dependency, and tests that pass unchanged in the sandbox. 12 were usable. The policy was trained only on the synthetic corpus and never saw them. Every candidate fix was run against the project's own tests in the sandbox: 100 runs.
+
+| Policy | All 12 repositories (44 decisions) | 9 repositories whose `npm test` runs real tests (23 decisions) |
+| --- | --- | --- |
+| random | 0.097 [-0.412, 0.554] | 0.482 [0.311, 0.619] |
+| always lowest fixed version | 0.278 [-0.299, 0.788] | 0.754 [0.665, 0.841] |
+| always latest | -0.017 [-0.500, 0.448] | 0.217 [-0.135, 0.460] |
+| hand-written rule | 0.231 [-0.330, 0.755] | 0.729 [0.613, 0.857] |
+| hand-written rule + peer check | 0.231 [-0.330, 0.755] | 0.729 [0.613, 0.857] |
+| **LinUCB** | **0.291 [-0.294, 0.815]** | **0.767 [0.668, 0.876]** |
+| LinUCB also trained on the other real repositories | 0.274 [-0.303, 0.789] | 0.734 [0.628, 0.857] |
+| oracle (best action, upper bound) | 0.291 [-0.294, 0.815] | 0.767 [0.668, 0.876] |
+
+- LinUCB's first choice was the best measured action in every decision. But the simple baselines came close: against the hand-written rule and against always-lowest-fix there is **no clear difference** (LinUCB scored higher on 3 and 2 decisions, lower on none). It clearly beats always-latest (+0.308 [+0.136, +0.628]).
+- Where they differed: the rule suppressed `lodash` alerts (imported, no known vulnerable function called) where the upgrade passed the tests, and always-lowest-fix upgraded two packages that nothing imports instead of removing them.
+- Upgrades failed in 30 of 78 upgrade runs: 5 broke the tests and 25 failed to install. 18 of the install failures are in one repository: any change makes npm re-resolve its tree, and npm then rejects a peer-dependency conflict that was already there (`tslint@5.0.0-dev.0`), whatever package was upgraded. No fix can be verified in that repository; it is why the first column's numbers are low.
+- 12 repositories is a small sample and the intervals are wide. In 3 of them `npm test` only runs a linter or prints a message, so a pass there means the fix installs, not that the project still works.
+
+#### Peer-dependency check
+
+Most failed upgrades on real repositories failed at install, not in the tests, so `src/argon_crs/peers.py` predicts npm's peer-dependency refusals (`ERESOLVE`) from the lockfile and each installed version's `peerDependencies` (frozen in the snapshot's `peers.json`), without running npm.
+
+- It flagged all 25 install failures in the real runs and none of the 53 upgrades that installed, and nothing in the 528 synthetic upgrade runs (which had no install failures). Two of its rules (npm's prerelease matching, and counting old conflicts only on the root's own dependencies) were settled while looking at these failures, so this needs new repositories to confirm.
+- It changed no policy's first choice. Of the 14 real decisions it flags, 13 have every upgrade blocked, and in the other the blocked upgrade was already the rule's last choice. The rule with the check scores the same as without it.
+- The corpus has no install failures, so LinUCB trained on it cannot learn the two new peer features. Trained on the corpus plus the other 11 real repositories (one held out at a time), it did no better: -0.017 [-0.068, +0.000] against LinUCB trained on the corpus alone.
+- `argon fix` lists the predicted conflicts in its report.
+
+## How each part works
+
+**Advisories** (`src/argon_crs/advisories.py`, `fixes.py`, `registry.py`, `kev.py`). OSV `querybatch` for every package and version in the lockfile, then the full record for each advisory. For each vulnerable package it also asks OSV for every advisory on the package, whatever versions they affect. A version counts as fixed only when none of those advisories affects it; prerelease and deprecated versions are skipped. Severity is the GitHub Advisory level when OSV has it (CVSS vectors are not scored). An advisory is flagged when one of its CVE aliases is in the CISA Known Exploited Vulnerabilities catalog. Snapshot mode reads frozen copies of all three sources from a folder, so results can be reproduced.
+
+**Reachability** (`tools/reach/reach.mjs`, `src/argon_crs/reachability.py`). Finds `require`, `import`, dynamic `import()`, TypeScript `import x = require()`, destructuring and aliases, and calls or member references through those bindings, including methods called on a named export (`marked.parse`). The code is looked up under the name it imports, so npm aliases work. A package named in a `package.json` script counts as used. OSV npm records do not say which function is vulnerable, so `data/vulnerable_symbols.json` lists, for 65 advisories, the functions their text names (each entry has its source and a note). The result for a package is `not_imported`, `imported`, or `vulnerable_call`. Without a curated entry for every advisory on a package, the result is import-level only. Bindings are tracked per file without scope analysis; re-exports through other files and calls inside other packages are not followed. If any file fails to parse, removal and suppression are not offered. Suppression is also not offered when a use cannot be tied to a named function (a computed member such as `_[name]()`, calling the module itself when the advisories do not name that, or a script), or after removing the package broke the tests.
+
+**Sandbox** (`src/argon_crs/sandbox.py`, `sandbox/Dockerfile`). Each candidate runs on a fresh copy of the repository in two containers from `node:22-slim` pinned by digest. The copy leaves out `.git`, `node_modules`, the repository's npm config files (`.npmrc`, `.yarnrc`) and symbolic links. Install: `npm install --package-lock-only --ignore-scripts`, then `npm ci --ignore-scripts`, with npm's user and global config pinned to empty, so no package or repository code runs. After the tests, `package.json` and `package-lock.json` must be byte-identical to what the install produced; if the tests changed them, the result is rejected. Test: `--network none`, read-only root filesystem, `--cap-drop ALL`, `no-new-privileges`, user 65534, CPU, memory, process and time limits. Packages that need install scripts (native addons) cannot be verified.
+
+**Policy** (`src/argon_crs/policy/`, `features.py`, `env.py`). Choosing which action to test first is a one-step decision, so it is treated as a contextual bandit, not reinforcement learning. Features known before any test runs: maximum severity, number of advisories, reachability level, call sites, dev or prod, and per action the size of the version jump, whether the target is ESM-only, whether its `engines.node` excludes the sandbox's Node 22.24.0, whether npm is predicted to refuse it for a peer-dependency conflict, and whether the tree already has such a conflict. The learner is LinUCB with one linear model per action. Reward: -1 if install or tests fail; +1 for a fix that removes the advisories, minus 0.1 for a minor or 0.3 for a major upgrade and 0.01 per changed lockfile package; +1 for removing an unused dependency; +0.3 for suppressing an alert that is truly unreachable and -1 for suppressing one that is reachable. Baselines: random, always the lowest fixed version, always latest, a hand-written rule (remove or suppress unused packages, else the smallest upgrade), and the same rule with predicted peer conflicts tried last.
+
+**Corpus** (`corpus/`). 150 small repositories generated from 32 hand-written scenarios that use real packages at real vulnerable versions (for example `js-yaml@3.13.0`, `marked@2.0.0`, `minimatch@3.0.4`). Each package is called through a vulnerable function, used only through safe functions, used through an API a later major removed, or declared and never imported. Splits: 84 training repositories, 36 held-out repositories with the same packages, and 30 held-out repositories whose 11 packages never appear in training. Whether an upgrade breaks a repository is measured by running its tests, never assumed. The repositories are synthetic; see [corpus/README.md](corpus/README.md).
+
+On this corpus the reachability analysis matched ground truth: precision and recall 1.0 for `imported` (all 278 decisions) and for `vulnerable_call` (the 243 decisions on packages with curated function data), in `results/reachability.json`. That only shows it handles the four import styles the generator writes; real code will be harder. The corpus ground truth uses the same curated function lists as the analysis, so it cannot catch mistakes in those lists.
+
+## Limitations
+
+- Direct dependencies only. Vulnerable transitive dependencies are reported, not fixed.
+- No code changes: a fix that needs an API migration is out of scope; such upgrades fail the tests and are not kept.
+- Reachability is syntactic and per file, and function-level only where `data/vulnerable_symbols.json` has entries.
+- The policy is trained on synthetic repositories. Its advantage over the hand-written rule shows only on held-out synthetic repositories with packages it has seen; on unseen packages and on 12 real repositories it is not clearly better than the rule or always-lowest-fix.
+- A repository whose lockfile already has a peer-dependency conflict cannot be fixed: npm refuses to re-resolve it (unless its own `.npmrc` sets `legacy-peer-deps`). The report names the conflict; fixing it is left to the maintainers.
+- The Linux permission handling for the sandbox copy is untested; development so far has been on Windows.
+- Opening a pull request pushes a branch with `git push` and calls `gh pr create` in the target repository.
+
+## Layout
+
+```text
+src/argon_crs/        scanner, reachability wrapper, actions, sandbox, pipeline, report, policies, env, evaluation, CLI
+tools/reach/          Node helper that parses JS/TS with @babel/parser
+sandbox/Dockerfile    test container image
+corpus/               scenarios, generated repositories, ground truth, splits
+realworld/            how the real repositories were chosen, and the list (clones are not stored)
+results/              evaluation output; results/realworld holds the anonymized real-world runs
+data/                 curated vulnerable functions, frozen OSV/npm/KEV snapshots (corpus and real-world)
+acme-checkout-service/  small sample service used in tests (pins js-yaml 3.13.0 and lodash 4.17.15 on purpose)
+docs/design.md        design and decisions
+```
+
+## Development
 
 ```bash
-cd crs-agent-backend
-cp .env.example .env    # optional: add OPENAI_API_KEY or GEMINI_API_KEY for the summary text
-npm install
-npm start
+.venv/Scripts/python -m pytest -q        # Python tests; Docker tests skip when Docker is not running
+(cd tools/reach && npm test)             # parser helper tests
 ```
-
-Open <http://localhost:4000>. To trigger a scan from a second terminal:
-
-```bash
-npm run scan
-```
-
-## Known issues
-
-- **Wrong advisory ID.** The code, the dashboard and the titles of the pull requests it opened call the `js-yaml` flaw `CVE-2019-10766`. That ID belongs to an unrelated product. The correct advisory is GHSA-8j8c-7jfh-h6hx, which has no CVE.
-- **No authentication.** Every endpoint is open, including the ones that save API keys to `.env`, run `npm` in a folder named in the request, open pull requests and send email. Run it on your own machine only, and do not expose it to the internet.
-- **No real sandbox.** The patch is tested in place in the target folder and then reverted.
-- **Duplicate pull requests.** The demo opened the same pull request many times against this repository.

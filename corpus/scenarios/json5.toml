@@ -1,0 +1,17 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "json5"
+version = "1.0.1"
+curated = true
+esm_named = false
+vulnerable_fns = ["parse"]
+
+[uses.vulnerable]
+calls = ["parse"]
+body = '''return {call:parse}(input);'''
+test = '''assert.deepEqual(run("{a: 1, b: 'x',}"), { a: 1, b: 'x' });'''
+
+[uses.safe]
+calls = ["stringify"]
+body = '''return {call:stringify}(input);'''
+test = '''assert.equal(run({ a: 1 }), '{a:1}');'''

@@ -1,0 +1,12 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "ejs"
+version = "3.1.6"
+curated = false
+esm_named = false
+vulnerable_fns = []
+
+[uses.vulnerable]
+calls = ["render"]
+body = '''return {call:render}('<p><%= name %></p>', input);'''
+test = '''assert.equal(run({ name: 'x' }), '<p>x</p>');'''

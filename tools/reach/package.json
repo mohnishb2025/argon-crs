@@ -1,0 +1,11 @@
+{
+  "name": "argon-reach",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Finds where npm packages are imported and which of their functions are called, using @babel/parser.",
+  "type": "module",
+  "bin": { "argon-reach": "reach.mjs" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "@babel/parser": "8.1.6" }
+}

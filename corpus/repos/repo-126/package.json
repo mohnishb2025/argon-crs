@@ -1,0 +1,16 @@
+{
+  "name": "repo-126",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "decode-uri-component": "0.2.0",
+    "qs": "6.5.2"
+  },
+  "devDependencies": {
+    "shell-quote": "1.7.2"
+  }
+}

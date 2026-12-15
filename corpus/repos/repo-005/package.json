@@ -1,0 +1,16 @@
+{
+  "name": "repo-005",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "lodash": "4.17.15",
+    "url-parse": "1.5.1"
+  },
+  "devDependencies": {
+    "ansi-regex": "5.0.0"
+  }
+}

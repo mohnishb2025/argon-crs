@@ -1,0 +1,15 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "set-value"
+version = "2.0.0"
+curated = true
+esm_named = false
+vulnerable_fns = ["default"]
+
+[uses.vulnerable]
+calls = ["default"]
+body = '''
+const obj = {};
+{call:default}(obj, input, 1);
+return obj;'''
+test = '''assert.deepEqual(run('a.b'), { a: { b: 1 } });'''

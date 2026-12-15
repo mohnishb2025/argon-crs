@@ -1,0 +1,13 @@
+{
+  "name": "repo-050",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "glob-parent": "5.1.1",
+    "underscore": "1.12.0"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "repo-115",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "serialize-javascript": "2.1.0"
+  },
+  "devDependencies": {
+    "minimatch": "3.0.4"
+  }
+}

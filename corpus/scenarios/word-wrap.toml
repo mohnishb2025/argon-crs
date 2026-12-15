@@ -1,0 +1,12 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "word-wrap"
+version = "1.2.3"
+curated = true
+esm_named = false
+vulnerable_fns = ["default"]
+
+[uses.vulnerable]
+calls = ["default"]
+body = '''return {call:default}(input, { width: 10, indent: '' });'''
+test = '''assert.deepEqual(run('aaa bbb ccc ddd').split('\n').map((l) => l.trim()), ['aaa bbb', 'ccc ddd']);'''

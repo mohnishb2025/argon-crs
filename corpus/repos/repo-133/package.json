@@ -1,0 +1,13 @@
+{
+  "name": "repo-133",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "json5": "1.0.1",
+    "marked": "2.0.0"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "repo-108",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "dot-prop": "4.2.0",
+    "set-value": "2.0.0"
+  },
+  "devDependencies": {
+    "ejs": "3.1.6"
+  }
+}

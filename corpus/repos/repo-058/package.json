@@ -1,0 +1,14 @@
+{
+  "name": "repo-058",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "minimist": "1.2.5",
+    "semver": "5.7.1",
+    "trim-newlines": "3.0.0"
+  }
+}

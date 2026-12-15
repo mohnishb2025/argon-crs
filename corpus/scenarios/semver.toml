@@ -1,0 +1,21 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "semver"
+version = "5.7.1"
+curated = true
+esm_named = true
+vulnerable_fns = ["Range", "satisfies", "maxSatisfying", "minSatisfying", "minVersion", "validRange", "ltr", "gtr", "outside", "intersects", "toComparators"]
+
+[uses.vulnerable]
+calls = ["satisfies"]
+body = '''return {call:satisfies}(input, '^1.2.0');'''
+test = '''
+assert.equal(run('1.4.0'), true);
+assert.equal(run('2.0.0'), false);'''
+
+[uses.safe]
+calls = ["valid"]
+body = '''return {call:valid}(input);'''
+test = '''
+assert.equal(run('1.2.3'), '1.2.3');
+assert.equal(run('nope'), null);'''

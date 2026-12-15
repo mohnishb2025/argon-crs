@@ -1,0 +1,12 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "decode-uri-component"
+version = "0.2.0"
+curated = true
+esm_named = false
+vulnerable_fns = ["default"]
+
+[uses.vulnerable]
+calls = ["default"]
+body = '''return {call:default}(input);'''
+test = '''assert.equal(run('a%20b%2Fc'), 'a b/c');'''

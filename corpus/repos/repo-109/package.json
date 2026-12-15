@@ -1,0 +1,16 @@
+{
+  "name": "repo-109",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "minimatch": "3.0.4"
+  },
+  "devDependencies": {
+    "jsonwebtoken": "8.5.1",
+    "underscore": "1.12.0"
+  }
+}

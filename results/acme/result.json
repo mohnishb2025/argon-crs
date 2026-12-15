@@ -1,0 +1,428 @@
+{
+  "scan": {
+    "repo": "acme-checkout-service",
+    "dependencies_checked": 5,
+    "findings": [
+      {
+        "package": "js-yaml",
+        "version": "3.13.0",
+        "direct": true,
+        "dev": false,
+        "lock_path": "node_modules/js-yaml",
+        "max_severity": "HIGH",
+        "advisories": [
+          {
+            "id": "GHSA-2883-xcg3-v3hh",
+            "aliases": [
+              "CVE-2026-84375"
+            ],
+            "summary": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-2883-xcg3-v3hh",
+            "kev": []
+          },
+          {
+            "id": "GHSA-52cp-r559-cp3m",
+            "aliases": [
+              "CVE-2026-59869"
+            ],
+            "summary": "js-yaml: YAML merge-key chains can force quadratic CPU consumption",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-52cp-r559-cp3m",
+            "kev": []
+          },
+          {
+            "id": "GHSA-5p4m-2wfm-xmqj",
+            "aliases": [],
+            "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-5p4m-2wfm-xmqj",
+            "kev": []
+          },
+          {
+            "id": "GHSA-8j8c-7jfh-h6hx",
+            "aliases": [],
+            "summary": "Code Injection in js-yaml",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-8j8c-7jfh-h6hx",
+            "kev": []
+          },
+          {
+            "id": "GHSA-h67p-54hq-rp68",
+            "aliases": [
+              "CVE-2026-53550"
+            ],
+            "summary": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-h67p-54hq-rp68",
+            "kev": []
+          },
+          {
+            "id": "GHSA-mh29-5h37-fv8m",
+            "aliases": [
+              "CVE-2025-64718"
+            ],
+            "summary": "js-yaml has prototype pollution in merge (<<)",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-mh29-5h37-fv8m",
+            "kev": []
+          }
+        ],
+        "kev_ids": [],
+        "fix_same_major": "3.15.2",
+        "fix_any": "3.15.2",
+        "latest": "5.6.0",
+        "latest_is_fix": true
+      },
+      {
+        "package": "lodash",
+        "version": "4.17.15",
+        "direct": true,
+        "dev": false,
+        "lock_path": "node_modules/lodash",
+        "max_severity": "HIGH",
+        "advisories": [
+          {
+            "id": "GHSA-29mw-wpgm-hmr9",
+            "aliases": [
+              "CVE-2020-28500"
+            ],
+            "summary": "Regular Expression Denial of Service (ReDoS) in lodash",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+            "kev": []
+          },
+          {
+            "id": "GHSA-35jh-r3h4-6jhm",
+            "aliases": [
+              "CVE-2021-23337"
+            ],
+            "summary": "Command Injection in lodash",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+            "kev": []
+          },
+          {
+            "id": "GHSA-p6mc-m468-83gw",
+            "aliases": [
+              "CVE-2020-8203"
+            ],
+            "summary": "Prototype Pollution in lodash",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-p6mc-m468-83gw",
+            "kev": []
+          },
+          {
+            "id": "GHSA-r5fr-rjxr-66jc",
+            "aliases": [
+              "CVE-2026-4800"
+            ],
+            "summary": "lodash vulnerable to Code Injection via `_.template` imports key names",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-r5fr-rjxr-66jc",
+            "kev": []
+          },
+          {
+            "id": "GHSA-xxjr-mmjv-4gpg",
+            "aliases": [
+              "CVE-2025-13465"
+            ],
+            "summary": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-xxjr-mmjv-4gpg",
+            "kev": []
+          }
+        ],
+        "kev_ids": [],
+        "fix_same_major": "4.18.1",
+        "fix_any": "4.18.1",
+        "latest": "4.18.1",
+        "latest_is_fix": true
+      }
+    ],
+    "transitive": []
+  },
+  "policy": "rule",
+  "budget": 3,
+  "decisions": [
+    {
+      "package": "js-yaml",
+      "finding": {
+        "package": "js-yaml",
+        "version": "3.13.0",
+        "direct": true,
+        "dev": false,
+        "lock_path": "node_modules/js-yaml",
+        "max_severity": "HIGH",
+        "advisories": [
+          {
+            "id": "GHSA-2883-xcg3-v3hh",
+            "aliases": [
+              "CVE-2026-84375"
+            ],
+            "summary": "js-yaml: maxTotalMergeKeys does not limit CPU use for empty merge sources",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-2883-xcg3-v3hh",
+            "kev": []
+          },
+          {
+            "id": "GHSA-52cp-r559-cp3m",
+            "aliases": [
+              "CVE-2026-59869"
+            ],
+            "summary": "js-yaml: YAML merge-key chains can force quadratic CPU consumption",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-52cp-r559-cp3m",
+            "kev": []
+          },
+          {
+            "id": "GHSA-5p4m-2wfm-xmqj",
+            "aliases": [],
+            "summary": "JS-YAML: Quadratic CPU consumption in !!omap resolution (3.x and 4.x) \u2014 CVE-2026-59870 fix not backported",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-5p4m-2wfm-xmqj",
+            "kev": []
+          },
+          {
+            "id": "GHSA-8j8c-7jfh-h6hx",
+            "aliases": [],
+            "summary": "Code Injection in js-yaml",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-8j8c-7jfh-h6hx",
+            "kev": []
+          },
+          {
+            "id": "GHSA-h67p-54hq-rp68",
+            "aliases": [
+              "CVE-2026-53550"
+            ],
+            "summary": "JS-YAML: Quadratic-complexity DoS in merge key handling via repeated aliases",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-h67p-54hq-rp68",
+            "kev": []
+          },
+          {
+            "id": "GHSA-mh29-5h37-fv8m",
+            "aliases": [
+              "CVE-2025-64718"
+            ],
+            "summary": "js-yaml has prototype pollution in merge (<<)",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-mh29-5h37-fv8m",
+            "kev": []
+          }
+        ],
+        "kev_ids": [],
+        "fix_same_major": "3.15.2",
+        "fix_any": "3.15.2",
+        "latest": "5.6.0",
+        "latest_is_fix": true
+      },
+      "reachability": {
+        "level": "vulnerable_call",
+        "has_symbol_data": true,
+        "complete": true,
+        "imports": [
+          {
+            "file": "checkout.js",
+            "line": 1,
+            "kind": "require",
+            "specifier": "js-yaml",
+            "local": "yaml"
+          }
+        ],
+        "vulnerable_calls": [
+          {
+            "file": "checkout.js",
+            "line": 5,
+            "member": "load",
+            "kind": "call"
+          }
+        ],
+        "call_sites": 1,
+        "distinct_members": 1,
+        "parse_errors": [],
+        "unresolved": false
+      },
+      "policy_order": [
+        "bump_min_same_major",
+        "bump_latest"
+      ],
+      "scores": null,
+      "tried": [
+        {
+          "candidate": {
+            "action": "bump_min_same_major",
+            "package": "js-yaml",
+            "from_version": "3.13.0",
+            "to_version": "3.15.2",
+            "distance": "minor",
+            "merged": [
+              "bump_min_fix"
+            ],
+            "manifest_key": "js-yaml"
+          },
+          "result": {
+            "install_ok": true,
+            "tests_ok": true,
+            "install_exit": 0,
+            "test_exit": 0,
+            "timed_out": false,
+            "duration_s": 12.7,
+            "install_log_tail": "\nup to date in 682ms\n\nadded 5 packages in 7s\n",
+            "test_log_tail": "\n> acme-checkout-service@1.0.0 test\n> node test.js\n\nRunning ACME Checkout Unit Tests...\n\u2705 Test 1 Passed: Valid YAML order calculation\n\u2705 Test 2 Passed: Rejects invalid configuration\n\ud83c\udf89 ALL UNIT TESTS PASSED!\n",
+            "lock_changed": 1,
+            "status": "ok"
+          }
+        }
+      ],
+      "chosen": {
+        "action": "bump_min_same_major",
+        "package": "js-yaml",
+        "from_version": "3.13.0",
+        "to_version": "3.15.2",
+        "distance": "minor",
+        "merged": [
+          "bump_min_fix"
+        ],
+        "manifest_key": "js-yaml"
+      },
+      "note": "",
+      "vuln_removed": true
+    },
+    {
+      "package": "lodash",
+      "finding": {
+        "package": "lodash",
+        "version": "4.17.15",
+        "direct": true,
+        "dev": false,
+        "lock_path": "node_modules/lodash",
+        "max_severity": "HIGH",
+        "advisories": [
+          {
+            "id": "GHSA-29mw-wpgm-hmr9",
+            "aliases": [
+              "CVE-2020-28500"
+            ],
+            "summary": "Regular Expression Denial of Service (ReDoS) in lodash",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+            "kev": []
+          },
+          {
+            "id": "GHSA-35jh-r3h4-6jhm",
+            "aliases": [
+              "CVE-2021-23337"
+            ],
+            "summary": "Command Injection in lodash",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+            "kev": []
+          },
+          {
+            "id": "GHSA-p6mc-m468-83gw",
+            "aliases": [
+              "CVE-2020-8203"
+            ],
+            "summary": "Prototype Pollution in lodash",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-p6mc-m468-83gw",
+            "kev": []
+          },
+          {
+            "id": "GHSA-r5fr-rjxr-66jc",
+            "aliases": [
+              "CVE-2026-4800"
+            ],
+            "summary": "lodash vulnerable to Code Injection via `_.template` imports key names",
+            "severity": "HIGH",
+            "url": "https://osv.dev/vulnerability/GHSA-r5fr-rjxr-66jc",
+            "kev": []
+          },
+          {
+            "id": "GHSA-xxjr-mmjv-4gpg",
+            "aliases": [
+              "CVE-2025-13465"
+            ],
+            "summary": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+            "severity": "MODERATE",
+            "url": "https://osv.dev/vulnerability/GHSA-xxjr-mmjv-4gpg",
+            "kev": []
+          }
+        ],
+        "kev_ids": [],
+        "fix_same_major": "4.18.1",
+        "fix_any": "4.18.1",
+        "latest": "4.18.1",
+        "latest_is_fix": true
+      },
+      "reachability": {
+        "level": "not_imported",
+        "has_symbol_data": true,
+        "complete": true,
+        "imports": [],
+        "vulnerable_calls": [],
+        "call_sites": 0,
+        "distinct_members": 0,
+        "parse_errors": [],
+        "unresolved": false
+      },
+      "policy_order": [
+        "remove_unused",
+        "suppress",
+        "bump_min_same_major"
+      ],
+      "scores": null,
+      "tried": [
+        {
+          "candidate": {
+            "action": "remove_unused",
+            "package": "lodash",
+            "from_version": "4.17.15",
+            "to_version": null,
+            "distance": "none",
+            "merged": [],
+            "manifest_key": "lodash"
+          },
+          "result": {
+            "install_ok": true,
+            "tests_ok": true,
+            "install_exit": 0,
+            "test_exit": 0,
+            "timed_out": false,
+            "duration_s": 6.22,
+            "install_log_tail": "\nup to date in 501ms\n\nadded 4 packages in 1s\n",
+            "test_log_tail": "\n> acme-checkout-service@1.0.0 test\n> node test.js\n\nRunning ACME Checkout Unit Tests...\n\u2705 Test 1 Passed: Valid YAML order calculation\n\u2705 Test 2 Passed: Rejects invalid configuration\n\ud83c\udf89 ALL UNIT TESTS PASSED!\n",
+            "lock_changed": 1,
+            "status": "ok"
+          }
+        }
+      ],
+      "chosen": {
+        "action": "remove_unused",
+        "package": "lodash",
+        "from_version": "4.17.15",
+        "to_version": null,
+        "distance": "none",
+        "merged": [],
+        "manifest_key": "lodash"
+      },
+      "note": "",
+      "vuln_removed": true
+    }
+  ],
+  "combined": {
+    "install_ok": true,
+    "tests_ok": true,
+    "install_exit": 0,
+    "test_exit": 0,
+    "timed_out": false,
+    "duration_s": 6.83,
+    "install_log_tail": "\nup to date in 694ms\n\nadded 4 packages in 1s\n",
+    "test_log_tail": "\n> acme-checkout-service@1.0.0 test\n> node test.js\n\nRunning ACME Checkout Unit Tests...\n\u2705 Test 1 Passed: Valid YAML order calculation\n\u2705 Test 2 Passed: Rejects invalid configuration\n\ud83c\udf89 ALL UNIT TESTS PASSED!\n",
+    "lock_changed": 2,
+    "status": "ok"
+  },
+  "combined_ok": true
+}

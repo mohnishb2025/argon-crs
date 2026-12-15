@@ -1,0 +1,19 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "async"
+version = "2.6.3"
+curated = true
+esm_named = false
+vulnerable_fns = ["mapValues"]
+
+[uses.vulnerable]
+calls = ["mapValues"]
+async = true
+body = '''return new Promise((resolve, reject) => {call:mapValues}(input, (v, k, cb) => cb(null, v * 2), (err, out) => (err ? reject(err) : resolve(out))));'''
+test = '''assert.deepEqual(await run({ a: 1, b: 2 }), { a: 2, b: 4 });'''
+
+[uses.safe]
+calls = ["map"]
+async = true
+body = '''return new Promise((resolve, reject) => {call:map}(input, (v, cb) => cb(null, v + 1), (err, out) => (err ? reject(err) : resolve(out))));'''
+test = '''assert.deepEqual(await run([1, 2]), [2, 3]);'''

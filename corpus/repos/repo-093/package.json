@@ -1,0 +1,16 @@
+{
+  "name": "repo-093",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "nanoid": "3.1.20",
+    "validator": "13.6.0"
+  },
+  "devDependencies": {
+    "underscore": "1.12.0"
+  }
+}

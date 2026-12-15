@@ -1,0 +1,18 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "xml2js"
+version = "0.4.23"
+curated = true
+esm_named = false
+vulnerable_fns = ["parseString", "parseStringPromise", "Parser"]
+
+[uses.vulnerable]
+calls = ["parseString"]
+async = true
+body = '''return new Promise((resolve, reject) => {call:parseString}(input, (err, out) => (err ? reject(err) : resolve(out))));'''
+test = '''assert.deepEqual(await run('<a><b>1</b></a>'), { a: { b: ['1'] } });'''
+
+[uses.safe]
+calls = ["Builder"]
+body = '''return new {call:Builder}({ headless: true, renderOpts: { pretty: false } }).buildObject(input);'''
+test = '''assert.equal(run({ a: { b: '1' } }), '<a><b>1</b></a>');'''

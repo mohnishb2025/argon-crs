@@ -1,0 +1,17 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "moment"
+version = "2.29.1"
+curated = true
+esm_named = false
+vulnerable_fns = ["default", "utc", "parseZone", "locale"]
+
+[uses.vulnerable]
+calls = ["utc"]
+body = '''return {call:utc}(input, 'YYYY-MM-DD').format('DD/MM/YYYY');'''
+test = '''assert.equal(run('2024-03-05'), '05/03/2024');'''
+
+[uses.safe]
+calls = ["duration"]
+body = '''return {call:duration}(input, 'minutes').asHours();'''
+test = '''assert.equal(run(90), 1.5);'''

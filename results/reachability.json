@@ -1,0 +1,20 @@
+{
+  "decisions": 278,
+  "imported": {
+    "tp": 157,
+    "fp": 0,
+    "fn": 0,
+    "tn": 121,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "vulnerable_call": {
+    "tp": 113,
+    "fp": 0,
+    "fn": 0,
+    "tn": 130,
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "missing_findings": []
+}

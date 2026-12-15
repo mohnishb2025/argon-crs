@@ -1,0 +1,14 @@
+{
+  "name": "repo-070",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic argon-crs corpus repository (generated; see corpus/README.md).",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "js-yaml": "3.13.0",
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.15"
+  }
+}

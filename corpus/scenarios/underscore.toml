@@ -1,0 +1,17 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "underscore"
+version = "1.12.0"
+curated = true
+esm_named = false
+vulnerable_fns = ["template", "flatten", "isEqual"]
+
+[uses.vulnerable]
+calls = ["template"]
+body = '''return {call:template}('Hi <%= name %>')(input);'''
+test = '''assert.equal(run({ name: 'Bo' }), 'Hi Bo');'''
+
+[uses.safe]
+calls = ["uniq"]
+body = '''return {call:uniq}(input);'''
+test = '''assert.deepEqual(run([1, 1, 2]), [1, 2]);'''

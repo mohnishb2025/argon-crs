@@ -1,0 +1,14 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "validator"
+version = "13.6.0"
+curated = false
+esm_named = false
+vulnerable_fns = []
+
+[uses.vulnerable]
+calls = ["isEmail"]
+body = '''return {call:isEmail}(input);'''
+test = '''
+assert.equal(run('a@b.co'), true);
+assert.equal(run('nope'), false);'''

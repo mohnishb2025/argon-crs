@@ -1,0 +1,17 @@
+# Corpus scenario (hand-written). Code in `body` runs inside `function run(input)`.
+# {call:name} renders as a call through the package binding for the chosen import style.
+package = "trim-newlines"
+version = "3.0.0"
+curated = true
+esm_named = false
+vulnerable_fns = ["end"]
+
+[uses.vulnerable]
+calls = ["end"]
+body = '''return {call:end}(input);'''
+test = '''assert.equal(run('\nab\n\n'), '\nab');'''
+
+[uses.safe]
+calls = ["start"]
+body = '''return {call:start}(input);'''
+test = '''assert.equal(run('\n\nab\n'), 'ab\n');'''

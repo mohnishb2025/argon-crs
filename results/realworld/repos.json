@@ -1,0 +1,92 @@
+[
+ {
+  "id": "rw-01",
+  "test_command": "lint",
+  "status": "used",
+  "measured_runs": 9
+ },
+ {
+  "id": "rw-02",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 9
+ },
+ {
+  "id": "rw-03",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 2
+ },
+ {
+  "id": "rw-04",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 4
+ },
+ {
+  "id": "rw-05",
+  "test_command": "tests",
+  "status": "excluded: unchanged tests timed out during measurement",
+  "measured_runs": 0
+ },
+ {
+  "id": "rw-06",
+  "test_command": "lint",
+  "status": "used",
+  "measured_runs": 12
+ },
+ {
+  "id": "rw-07",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 2
+ },
+ {
+  "id": "rw-08",
+  "test_command": "tests",
+  "status": "excluded: unchanged tests failed during measurement",
+  "measured_runs": 0
+ },
+ {
+  "id": "rw-09",
+  "test_command": "none",
+  "status": "used",
+  "measured_runs": 20
+ },
+ {
+  "id": "rw-10",
+  "test_command": "tests",
+  "status": "used: no fix exists for its only vulnerable direct dependency",
+  "measured_runs": 0
+ },
+ {
+  "id": "rw-11",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 9
+ },
+ {
+  "id": "rw-12",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 5
+ },
+ {
+  "id": "rw-13",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 2
+ },
+ {
+  "id": "rw-14",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 9
+ },
+ {
+  "id": "rw-15",
+  "test_command": "tests",
+  "status": "used",
+  "measured_runs": 2
+ }
+]

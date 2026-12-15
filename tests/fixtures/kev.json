@@ -1,0 +1,32 @@
+{
+ "title": "CISA Catalog of Known Exploited Vulnerabilities",
+ "catalogVersion": "2026.12.09",
+ "dateReleased": "2026-12-09T20:16:27.4496Z",
+ "count": 1821,
+ "vulnerabilities": [
+  {
+   "cveID": "CVE-2026-23871",
+   "vendorProject": "Meta Platforms",
+   "product": "WhatsApp",
+   "dateAdded": "2026-12-09"
+  },
+  {
+   "cveID": "CVE-2026-52910",
+   "vendorProject": "Linux",
+   "product": "Kernel",
+   "dateAdded": "2026-12-09"
+  },
+  {
+   "cveID": "CVE-2026-142748",
+   "vendorProject": "Microsoft",
+   "product": ".NET Framework",
+   "dateAdded": "2026-12-09"
+  },
+  {
+   "cveID": "CVE-2021-44228",
+   "vendorProject": "Apache",
+   "product": "Log4j2",
+   "dateAdded": "2021-12-10"
+  }
+ ]
+}

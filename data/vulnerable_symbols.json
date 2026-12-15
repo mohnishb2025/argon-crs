@@ -1,0 +1,591 @@
+{
+  "_about": "Hand-curated. For each advisory, the package exports through which the vulnerable code runs, taken from the advisory text (see note). OSV npm records do not carry this data. 'default' means calling the module itself. An advisory with no entry here gives import-level reachability only.",
+  "GHSA-93q8-gq69-wqmw": {
+    "package": "ansi-regex",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-93q8-gq69-wqmw",
+    "note": "Advisory text: the regular expression the module's function returns."
+  },
+  "GHSA-fwr7-v2mv-hh25": {
+    "package": "async",
+    "functions": [
+      "mapValues"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-fwr7-v2mv-hh25",
+    "note": "Advisory text: the mapValues() method."
+  },
+  "GHSA-pxg6-pf52-xh8x": {
+    "package": "cookie",
+    "functions": [
+      "serialize"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-pxg6-pf52-xh8x",
+    "note": "Advisory text: serialize()."
+  },
+  "GHSA-qr28-fpjm-wq7f": {
+    "package": "decode-uri-component",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-qr28-fpjm-wq7f",
+    "note": "Advisory text: decodeUriComponent(), the module's function."
+  },
+  "GHSA-vcc3-ghjq-m6fr": {
+    "package": "decode-uri-component",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-vcc3-ghjq-m6fr",
+    "note": "Advisory text: decodeUriComponent(), the module's function."
+  },
+  "GHSA-w573-4hg7-7wgq": {
+    "package": "decode-uri-component",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-w573-4hg7-7wgq",
+    "note": "Advisory text: decodeUriComponent(), the module's function."
+  },
+  "GHSA-ww39-953v-wcq6": {
+    "package": "glob-parent",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-ww39-953v-wcq6",
+    "note": "Advisory text: enclosure regex used by the module's function."
+  },
+  "GHSA-43f8-2h32-f4cj": {
+    "package": "hosted-git-info",
+    "functions": [
+      "fromUrl"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-43f8-2h32-f4cj",
+    "note": "Advisory text: the fromUrl function."
+  },
+  "GHSA-qqgx-2p2h-9c37": {
+    "package": "ini",
+    "functions": [
+      "parse",
+      "decode"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-qqgx-2p2h-9c37",
+    "note": "Advisory text: ini.parse (decode is the same function)."
+  },
+  "GHSA-2883-xcg3-v3hh": {
+    "package": "js-yaml",
+    "functions": [
+      "load",
+      "loadAll",
+      "safeLoad",
+      "safeLoadAll"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-2883-xcg3-v3hh",
+    "note": "Advisory text concerns parsing YAML documents; these are js-yaml 3's parse functions."
+  },
+  "GHSA-52cp-r559-cp3m": {
+    "package": "js-yaml",
+    "functions": [
+      "load",
+      "loadAll",
+      "safeLoad",
+      "safeLoadAll"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-52cp-r559-cp3m",
+    "note": "Advisory text concerns parsing YAML documents; these are js-yaml 3's parse functions."
+  },
+  "GHSA-5p4m-2wfm-xmqj": {
+    "package": "js-yaml",
+    "functions": [
+      "load",
+      "loadAll",
+      "safeLoad",
+      "safeLoadAll"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-5p4m-2wfm-xmqj",
+    "note": "Advisory text concerns parsing YAML documents; these are js-yaml 3's parse functions."
+  },
+  "GHSA-8j8c-7jfh-h6hx": {
+    "package": "js-yaml",
+    "functions": [
+      "load"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-8j8c-7jfh-h6hx",
+    "note": "Advisory text: load() may execute injected code; safeLoad() is unaffected."
+  },
+  "GHSA-h67p-54hq-rp68": {
+    "package": "js-yaml",
+    "functions": [
+      "load",
+      "loadAll",
+      "safeLoad",
+      "safeLoadAll"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-h67p-54hq-rp68",
+    "note": "Advisory text concerns parsing YAML documents; these are js-yaml 3's parse functions."
+  },
+  "GHSA-mh29-5h37-fv8m": {
+    "package": "js-yaml",
+    "functions": [
+      "load",
+      "loadAll",
+      "safeLoad",
+      "safeLoadAll"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-mh29-5h37-fv8m",
+    "note": "Advisory text concerns parsing YAML documents; these are js-yaml 3's parse functions."
+  },
+  "GHSA-9c47-m6qq-7p4h": {
+    "package": "json5",
+    "functions": [
+      "parse"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-9c47-m6qq-7p4h",
+    "note": "Advisory text: the parse method."
+  },
+  "GHSA-8cf7-32gw-wr33": {
+    "package": "jsonwebtoken",
+    "functions": [
+      "verify"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-8cf7-32gw-wr33",
+    "note": "Advisory text: keys used for signature verification."
+  },
+  "GHSA-hjrf-2m68-5959": {
+    "package": "jsonwebtoken",
+    "functions": [
+      "verify"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-hjrf-2m68-5959",
+    "note": "Advisory text: key retrieval function passed to jwt.verify."
+  },
+  "GHSA-qwph-4952-7xr6": {
+    "package": "jsonwebtoken",
+    "functions": [
+      "verify"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-qwph-4952-7xr6",
+    "note": "Advisory text: jwt.verify()."
+  },
+  "GHSA-29mw-wpgm-hmr9": {
+    "package": "lodash",
+    "functions": [
+      "toNumber",
+      "trim",
+      "trimEnd"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-29mw-wpgm-hmr9",
+    "note": "Advisory text names toNumber, trim and trimEnd."
+  },
+  "GHSA-35jh-r3h4-6jhm": {
+    "package": "lodash",
+    "functions": [
+      "template"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-35jh-r3h4-6jhm",
+    "note": "Advisory text: command injection via the template function."
+  },
+  "GHSA-p6mc-m468-83gw": {
+    "package": "lodash",
+    "functions": [
+      "pick",
+      "set",
+      "setWith",
+      "update",
+      "updateWith",
+      "zipObjectDeep"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-p6mc-m468-83gw",
+    "note": "Advisory text names these six functions."
+  },
+  "GHSA-r5fr-rjxr-66jc": {
+    "package": "lodash",
+    "functions": [
+      "template"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-r5fr-rjxr-66jc",
+    "note": "Advisory text: _.template options.imports key names."
+  },
+  "GHSA-xxjr-mmjv-4gpg": {
+    "package": "lodash",
+    "functions": [
+      "unset",
+      "omit",
+      "pullAt"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-xxjr-mmjv-4gpg",
+    "note": "Advisory text names _.unset, _.omit and _.pullAt."
+  },
+  "GHSA-5v2h-r2cx-5xgj": {
+    "package": "marked",
+    "functions": [
+      "default",
+      "parse",
+      "lexer",
+      "parseInline"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-5v2h-r2cx-5xgj",
+    "note": "Advisory text: regular expressions used while parsing markdown; these are marked 2's parse functions."
+  },
+  "GHSA-rrrm-qjm4-v8hf": {
+    "package": "marked",
+    "functions": [
+      "default",
+      "parse",
+      "lexer",
+      "parseInline"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-rrrm-qjm4-v8hf",
+    "note": "Advisory text: regular expressions used while parsing markdown; these are marked 2's parse functions."
+  },
+  "GHSA-23c5-xmqv-rm74": {
+    "package": "minimatch",
+    "functions": [
+      "default",
+      "braceExpand",
+      "makeRe",
+      "filter",
+      "match",
+      "Minimatch"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-23c5-xmqv-rm74",
+    "note": "Advisory text concerns pattern matching / brace expansion; these are minimatch 3's matching functions."
+  },
+  "GHSA-3ppc-4f35-3m26": {
+    "package": "minimatch",
+    "functions": [
+      "default",
+      "braceExpand",
+      "makeRe",
+      "filter",
+      "match",
+      "Minimatch"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-3ppc-4f35-3m26",
+    "note": "Advisory text concerns pattern matching / brace expansion; these are minimatch 3's matching functions."
+  },
+  "GHSA-7r86-cg39-jmmj": {
+    "package": "minimatch",
+    "functions": [
+      "default",
+      "braceExpand",
+      "makeRe",
+      "filter",
+      "match",
+      "Minimatch"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-7r86-cg39-jmmj",
+    "note": "Advisory text concerns pattern matching / brace expansion; these are minimatch 3's matching functions."
+  },
+  "GHSA-f8q6-p94x-37v3": {
+    "package": "minimatch",
+    "functions": [
+      "default",
+      "braceExpand",
+      "makeRe",
+      "filter",
+      "match",
+      "Minimatch"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-f8q6-p94x-37v3",
+    "note": "Advisory text concerns pattern matching / brace expansion; these are minimatch 3's matching functions."
+  },
+  "GHSA-xvch-5gv4-984h": {
+    "package": "minimist",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-xvch-5gv4-984h",
+    "note": "Advisory text: setKey() in index.js, called by the module's parse function."
+  },
+  "GHSA-fhjf-83wg-r2j9": {
+    "package": "mixin-deep",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-fhjf-83wg-r2j9",
+    "note": "Advisory text: the mixinDeep function (the module's export)."
+  },
+  "GHSA-8hfj-j24r-96c4": {
+    "package": "moment",
+    "functions": [
+      "locale"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-8hfj-j24r-96c4",
+    "note": "Advisory text: user-provided locale string used to switch moment locale."
+  },
+  "GHSA-wc69-rhjr-hc9g": {
+    "package": "moment",
+    "functions": [
+      "default",
+      "utc",
+      "parseZone"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-wc69-rhjr-hc9g",
+    "note": "Advisory text: string-to-date parsing; moment(), moment.utc() and moment.parseZone() parse strings."
+  },
+  "GHSA-28wg-ghj8-5hjv": {
+    "package": "nanoid",
+    "functions": [
+      "nanoid",
+      "customAlphabet"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-28wg-ghj8-5hjv",
+    "note": "Advisory text: customAlphabet and nanoid in nanoid/non-secure."
+  },
+  "GHSA-2v37-7h3g-55p8": {
+    "package": "nanoid",
+    "functions": [
+      "customAlphabet",
+      "customRandom"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-2v37-7h3g-55p8",
+    "note": "Advisory text: customAlphabet and customRandom."
+  },
+  "GHSA-mwcw-c2x4-8c55": {
+    "package": "nanoid",
+    "functions": [
+      "nanoid"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-mwcw-c2x4-8c55",
+    "note": "Advisory text: nanoid called with a fractional value."
+  },
+  "GHSA-qrpm-p2h7-hrv2": {
+    "package": "nanoid",
+    "functions": [
+      "nanoid"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-qrpm-p2h7-hrv2",
+    "note": "Advisory text: reproducing the last generated id."
+  },
+  "GHSA-xwg4-73v4-xw9w": {
+    "package": "nanoid",
+    "functions": [
+      "nanoid"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-xwg4-73v4-xw9w",
+    "note": "Advisory text: nanoid(size)."
+  },
+  "GHSA-37ch-88jc-xwx2": {
+    "package": "path-to-regexp",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-37ch-88jc-xwx2",
+    "note": "Advisory text: the regular expression generated from a path; the module's function generates it."
+  },
+  "GHSA-9wv6-86v2-598j": {
+    "package": "path-to-regexp",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-9wv6-86v2-598j",
+    "note": "Advisory text: the regular expression generated from a path; the module's function generates it."
+  },
+  "GHSA-rhx6-c78j-4q9w": {
+    "package": "path-to-regexp",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-rhx6-c78j-4q9w",
+    "note": "Advisory text: the regular expression generated from a path; the module's function generates it."
+  },
+  "GHSA-4mjr-xmp4-gh2g": {
+    "package": "qs",
+    "functions": [
+      "stringify"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-4mjr-xmp4-gh2g",
+    "note": "Advisory text: qs.stringify()."
+  },
+  "GHSA-6rw7-vpxm-498p": {
+    "package": "qs",
+    "functions": [
+      "parse"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-6rw7-vpxm-498p",
+    "note": "Advisory text: arrayLimit in parsing (bracket notation)."
+  },
+  "GHSA-hrpp-h998-j3pp": {
+    "package": "qs",
+    "functions": [
+      "parse"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-hrpp-h998-j3pp",
+    "note": "Advisory text: __proto__ key in the parsed query string."
+  },
+  "GHSA-c2qf-rxjj-qqgw": {
+    "package": "semver",
+    "functions": [
+      "Range",
+      "satisfies",
+      "maxSatisfying",
+      "minSatisfying",
+      "minVersion",
+      "validRange",
+      "ltr",
+      "gtr",
+      "outside",
+      "intersects",
+      "toComparators"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-c2qf-rxjj-qqgw",
+    "note": "Advisory text names `new Range`; the other functions construct a Range internally (semver 5 source)."
+  },
+  "GHSA-5c6j-r48x-rmvq": {
+    "package": "serialize-javascript",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-5c6j-r48x-rmvq",
+    "note": "Advisory text concerns serialization, done by the module's function."
+  },
+  "GHSA-h9rv-jmmf-4pgx": {
+    "package": "serialize-javascript",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-h9rv-jmmf-4pgx",
+    "note": "Advisory text concerns serialization, done by the module's function."
+  },
+  "GHSA-hxcc-f52p-wc94": {
+    "package": "serialize-javascript",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-hxcc-f52p-wc94",
+    "note": "Advisory text concerns serialization, done by the module's function."
+  },
+  "GHSA-m5mm-p8h7-m29v": {
+    "package": "serialize-javascript",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-m5mm-p8h7-m29v",
+    "note": "Advisory text concerns serialization, done by the module's function."
+  },
+  "GHSA-4g88-fppr-53pp": {
+    "package": "set-value",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-4g88-fppr-53pp",
+    "note": "Advisory text: the set function (the module's export)."
+  },
+  "GHSA-4jqc-8m5r-9rpr": {
+    "package": "set-value",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-4jqc-8m5r-9rpr",
+    "note": "Advisory text: bypass of the set function fix (the module's export)."
+  },
+  "GHSA-395f-4hp3-45gv": {
+    "package": "shell-quote",
+    "functions": [
+      "parse"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-395f-4hp3-45gv",
+    "note": "Advisory text: parse()."
+  },
+  "GHSA-g4rg-993r-mgx7": {
+    "package": "shell-quote",
+    "functions": [
+      "quote"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-g4rg-993r-mgx7",
+    "note": "Advisory text: quoted output of the package (quote())."
+  },
+  "GHSA-w7jw-789q-3m8p": {
+    "package": "shell-quote",
+    "functions": [
+      "quote"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-w7jw-789q-3m8p",
+    "note": "Advisory text: quote()."
+  },
+  "GHSA-7p7h-4mm5-852v": {
+    "package": "trim-newlines",
+    "functions": [
+      "end"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-7p7h-4mm5-852v",
+    "note": "Advisory text: the .end() method."
+  },
+  "GHSA-cf4h-3jhx-xvhq": {
+    "package": "underscore",
+    "functions": [
+      "template"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-cf4h-3jhx-xvhq",
+    "note": "Advisory text: code execution via the template function."
+  },
+  "GHSA-qpx9-hpmf-5gmw": {
+    "package": "underscore",
+    "functions": [
+      "flatten",
+      "isEqual"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-qpx9-hpmf-5gmw",
+    "note": "Advisory text names _.flatten and _.isEqual."
+  },
+  "GHSA-8v38-pw62-9cw2": {
+    "package": "url-parse",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-8v38-pw62-9cw2",
+    "note": "Advisory text concerns URL parsing, done by the module's function."
+  },
+  "GHSA-hgjh-723h-mx2j": {
+    "package": "url-parse",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-hgjh-723h-mx2j",
+    "note": "Advisory text concerns URL parsing, done by the module's function."
+  },
+  "GHSA-hh27-ffr2-f2jc": {
+    "package": "url-parse",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-hh27-ffr2-f2jc",
+    "note": "Advisory text concerns URL parsing, done by the module's function."
+  },
+  "GHSA-jf5r-8hm2-f872": {
+    "package": "url-parse",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-jf5r-8hm2-f872",
+    "note": "Advisory text concerns URL parsing, done by the module's function."
+  },
+  "GHSA-rqff-837h-mm52": {
+    "package": "url-parse",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-rqff-837h-mm52",
+    "note": "Advisory text concerns URL parsing, done by the module's function."
+  },
+  "GHSA-j8xg-fqg3-53r7": {
+    "package": "word-wrap",
+    "functions": [
+      "default"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-j8xg-fqg3-53r7",
+    "note": "Advisory text: regular expression in the module's function."
+  },
+  "GHSA-776f-qx25-q3cc": {
+    "package": "xml2js",
+    "functions": [
+      "parseString",
+      "parseStringPromise",
+      "Parser"
+    ],
+    "source": "https://osv.dev/vulnerability/GHSA-776f-qx25-q3cc",
+    "note": "Advisory text: parsing input into objects; these are xml2js's parse entry points."
+  }
+}
